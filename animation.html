@@ -1077,13 +1077,13 @@ html.is-android .assets-mobile-feed .yt-meta { padding-inline: 12px; }
 html:not(.is-android) .assets-section-meta,
 html.is-android #animation-title, html.is-android #gallery-title, html.is-android #rig-title { display: none !important; }
 html.is-android .video-section > .assets-section-meta { padding: 0 12px 12px; }
-html.is-android .assets-mobile-feed .yt-thumb { scroll-margin-top: 0; }
+html.is-android .assets-mobile-feed .yt-thumb { scroll-margin-top: 0; cursor: default; }
 html.is-android .animation-grid-page .video-card:hover .video-card-player,
 html.is-android #gallery .pin:hover { transform: none !important; }
 html.is-android body > .pin-zoom { position: fixed !important; pointer-events: auto; z-index: 9999; }
 html.is-android .assets-mobile-feed .vjs-fullscreen-control,
 html.is-android .assets-mobile-feed video::-webkit-media-controls-fullscreen-button { display: none !important; }
-html.is-android .assets-mobile-feed iframe { display: block; width: 100%; height: 100%; border: 0; }
+html.is-android .assets-mobile-feed iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
 html.is-android main.animation-grid-page > #gallery.video-section,
 html.is-android main.animation-grid-page > #rig.video-section {
   float: none; width: auto !important; margin: 24px 0 0 !important; padding: 0 !important;
@@ -1129,6 +1129,7 @@ html.is-android .feature-stage .video-card-player {
   inset: 50% auto auto 50%; width: 200%; height: 112%;
   transform: translate(-50%, -50%);
 }
+html.is-android .assets-mobile-feed .play-overlay,
 .assets-clip-preview .play-overlay { display: none !important; }
 .assets-clip-button:focus-visible { z-index: 1; background: transparent; }
 .assets-clip-button:focus-visible img { visibility: hidden; }
@@ -1729,13 +1730,14 @@ html.is-android body > .dock {
           if (current.youtube) {
             frame = document.createElement('iframe');
             const params = new URLSearchParams({
-              rel: '0', autoplay: '1', playsinline: '1', fs: '0', mute: String(Number(muted)),
+              rel: '0', autoplay: '1', playsinline: '1', controls: '0', fs: '0', mute: String(Number(muted)),
               loop: '1', playlist: current.youtube, enablejsapi: '1'
             });
             if (location.origin !== 'null') params.set('origin', location.origin);
             frame.src = youtubeOrigin + '/embed/' + current.youtube + '?' + params;
             frame.title = current.label;
             frame.allow = 'autoplay; encrypted-media';
+            frame.tabIndex = -1;
             frame.addEventListener('load', () => setMuted(muted));
             hero.append(frame);
             return;
@@ -1749,18 +1751,18 @@ html.is-android body > .dock {
           const sourceUrl = url.href;
           const video = document.createElement('video');
           video.className = 'video-js vjs-big-play-centered';
-          video.controls = true;
           video.loop = true;
           video.playsInline = true;
           video.setAttribute('controlslist', 'nofullscreen');
           video.defaultMuted = muted;
           video.muted = muted;
-          video.autoplay = muted;
+          video.autoplay = true;
+          video.dataset.swapping = '1';
           video.poster = current.poster;
           video.setAttribute('aria-label', current.label);
           hero.append(video);
           if (window.videojs) {
-            player = videojs(video, { controls: true, loop: true, fill: true, muted, autoplay: muted ? 'muted' : false, userActions: { doubleClick: false }, controlBar: { fullscreenToggle: false }, html5: { vhs: { overrideNative: true } } });
+            player = videojs(video, { controls: false, bigPlayButton: false, loop: true, fill: true, muted, autoplay: true, userActions: { click: false, doubleClick: false, hotkeys: false }, html5: { vhs: { overrideNative: true } } });
             const featuredPlayer = player;
             if (/[?&]min_resolution=/.test(sourceUrl)) {
               featuredPlayer.one('error', () => {
