@@ -1052,6 +1052,12 @@ html.is-android::-webkit-scrollbar, html.is-android body::-webkit-scrollbar {
 html.is-android main.animation-grid-page {
   margin-top: 0 !important; padding-top: 0 !important; background: transparent !important;
 }
+html.is-android #gallery .pin:not(.is-loaded) {
+  background: #fff !important; border-color: #eee !important;
+}
+html.is-android #gallery .pin::after {
+  border-color: rgba(0,0,0,.08); border-top-color: #0f0f0f;
+}
 html.is-android main.animation-grid-page > .video-section {
   background: #fff !important; border-color: #e6e6e6 !important; box-shadow: none !important;
 }
