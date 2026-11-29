@@ -1006,7 +1006,8 @@ html.is-android #gallery-grid { padding: 0 !important; margin-top: 2px !importan
 html.is-android #gallery-grid > * { translate: none !important; }   /* no arched top edge on the phone */
 html.is-android main.gallery-page > #gallery.video-section { padding: 0 6px !important; }
 html.is-android #more-videos-arrow, html.is-android #previous-videos-arrow { display: none !important; }
-html.is-android #gallery .pin:hover { transform: none; }
+html.is-android #gallery .pin:hover { transform: none !important; }
+html.is-android body > .pin-zoom { position: fixed !important; pointer-events: auto; z-index: 9999; }
 html.is-android #gallery .pin::after { border-color: rgba(0,0,0,.08); border-top-color: #0f0f0f; }
 /* bottom buttons (same as the other phone pages) */
 .m-dock { display: none; }
@@ -1546,7 +1547,8 @@ html.is-android .m-dock svg { width: 27px; height: 27px; }
       const seen = new Set();
       // new random order on every page load
       const shuffle = (a) => { a = [...new Set(a)]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-      const hover = !document.documentElement.classList.contains('is-android') && window.matchMedia('(hover: hover)').matches;
+      const isAndroid = document.documentElement.classList.contains('is-android');
+      const hover = !isAndroid && window.matchMedia('(hover: hover)').matches;
       let layer = null, owner = null;
       const close = () => { if (layer) layer.remove(); if (owner) owner.classList.remove('is-zoomed'); layer = owner = null; };
       const open = (p) => {
@@ -1608,6 +1610,16 @@ html.is-android .m-dock svg { width: 27px; height: 27px; }
         if (hover) { fig.addEventListener('pointerenter', () => open(fig)); fig.addEventListener('pointerleave', close); }
         grid.appendChild(fig);
       };
+      if (isAndroid) {
+        document.addEventListener('click', (event) => {
+          const tile = event.target.closest('#gallery .pin');
+          if (tile && grid.contains(tile) && tile !== owner) open(tile);
+          else close();
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') close();
+        });
+      }
       window.addEventListener('scroll', close, { passive: true });
 
       // Files in on_top/ always come first (in random order), then the rest of the folder (in random order)
