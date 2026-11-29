@@ -341,16 +341,18 @@
     };
     ['pointerdown', 'touchend', 'keydown'].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
 
-    // which video is "at the top": the first one that is still (almost) fully below the top bar
+    // which video plays: the top one until about a third of it is hidden under the top bar;
+    // after that, the one nearest the middle of the screen plays instead
     const pick = () => {
       const topBar = document.querySelector('.top').getBoundingClientRect().bottom;
-      for (const t of thumbs) {
-        const r = t.getBoundingClientRect();
-        if (r.bottom <= topBar) continue;                       // already scrolled away
-        if (r.top >= topBar - r.height * 0.25 && r.top < innerHeight - r.height * 0.3) return t;   // up to 25% hidden is still "on top"
-        if (r.top > topBar) return null;
-      }
-      return null;
+      const vis = thumbs.map((t) => [t, t.getBoundingClientRect()]).filter(([, r]) => r.bottom > topBar + 20 && r.top < innerHeight - 20);
+      if (!vis.length) return null;
+      const [first, fr] = vis[0];
+      if (fr.top >= topBar - fr.height * 0.35) return first;   // switches once about a third of the top video is hidden
+      const mid = (topBar + innerHeight) / 2;
+      let best = null, bd = Infinity;
+      vis.forEach(([t, r]) => { if (t === first) return; const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) { bd = d; best = t; } });
+      return best || first;
     };
     let queued = false;
     const update = () => {
