@@ -1052,7 +1052,11 @@ html.is-android::-webkit-scrollbar, html.is-android body::-webkit-scrollbar {
 html.is-android main.animation-grid-page {
   width: 100%; left: auto; transform: none; margin-top: 0 !important; padding-top: 0 !important; background: transparent !important;
 }
-html.is-android #gallery .pin { border: 0 !important; box-shadow: none !important; }
+html.is-android #gallery .pin {
+  background: #fff; border: 0 !important; box-shadow: none !important; cursor: default;
+}
+html.is-android #gallery .pin img,
+html.is-android #gallery .pin video { object-fit: contain; object-position: center; transform: none; }
 html.is-android #gallery .pin:not(.is-loaded) {
   background: #fff !important;
 }
@@ -1074,15 +1078,25 @@ html.is-android #more-videos-arrow,
 html.is-android #previous-videos-arrow { display: none !important; }
 html.is-android .feature-stage > [data-assets-group="unreal-col"] { grid-column: 1 / -1; margin-top: 24px; }
 html.is-android .assets-mobile-feed .yt-meta { padding-inline: 12px; }
+html:not(.is-android) .assets-section-meta,
+html.is-android #animation-title, html.is-android #gallery-title, html.is-android #rig-title { display: none !important; }
+html.is-android .video-section > .assets-section-meta { padding: 0 12px 12px; }
 html.is-android .assets-mobile-feed .yt-thumb { scroll-margin-top: 0; }
 html.is-android .animation-grid-page .video-card:hover .video-card-player,
-html.is-android #gallery .pin:has(video):hover { transform: none; }
+html.is-android #gallery .pin:hover { transform: none; }
 html.is-android .assets-mobile-feed .vjs-fullscreen-control,
 html.is-android .assets-mobile-feed video::-webkit-media-controls-fullscreen-button { display: none !important; }
 html.is-android .assets-mobile-feed iframe { display: block; width: 100%; height: 100%; border: 0; }
-html.is-android main.animation-grid-page > #gallery.video-section {
-  float: none; width: auto !important; margin-inline: 8px !important;
+html.is-android main.animation-grid-page > #gallery.video-section,
+html.is-android main.animation-grid-page > #rig.video-section {
+  float: none; width: auto !important; margin: 24px 0 0 !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important;
 }
+html.is-android main.animation-grid-page > #rig.video-section { margin-top: 36px !important; }
+html.is-android #rig > .assets-section-meta { padding-bottom: 8px; }
+html.is-android #rig-grid { margin-bottom: 0 !important; }
+html.is-android #rig-grid > .video-card { translate: none !important; }
 html.is-android #gallery .pin-grid { column-count: 2; column-width: auto; margin-bottom: 0 !important; }
 html.is-android #gallery .pin-grid > *, html.is-android .feature-stage .video-card { translate: none !important; }
 html.is-android .animation-grid-page .feature-stage {
@@ -1318,14 +1332,29 @@ html.is-android body > .dock {
       </div>
     </div>
 
-    <section class="video-section" id="gallery" aria-labelledby="gallery-title">
+    <section class="video-section" id="gallery" aria-label="Gallery">
       <h2 class="section-title" id="gallery-title"><span>Gallery</span></h2>
+      <div class="yt-meta assets-section-meta">
+        <img class="yt-avatar" src="favicon/logo.png" alt="">
+        <div class="yt-text">
+          <h2>Gallery</h2>
+          <div class="yt-sub">AIEX Stuff</div>
+          <div class="yt-desc">Materials</div>
+        </div>
+      </div>
       <div class="pin-grid" id="gallery-grid">
       </div>
     </section>
 
-    <section class="video-section" id="rig" aria-labelledby="rig-title">
+    <section class="video-section" id="rig" aria-label="Rig">
       <h2 class="section-title" id="rig-title"><span>Rig</span></h2>
+      <div class="yt-meta assets-section-meta">
+        <img class="yt-avatar" src="favicon/logo.png" alt="">
+        <div class="yt-text">
+          <h2>Rig</h2>
+          <div class="yt-sub">AIEX Stuff</div>
+        </div>
+      </div>
       <div class="video-grid" id="rig-grid">
         <div class="focus-blur" data-focus="0bjt3t1l3x4" aria-hidden="true"></div>
         <button class="uncover-cue" type="button" aria-label="Uncover all Rig videos">Uncover</button>
@@ -1660,6 +1689,7 @@ html.is-android body > .dock {
       if (!document.documentElement.classList.contains('is-android')) return;
       document.getElementById('animation-video-1').closest('.video-card').remove();
       document.getElementById('unreal-video-1').closest('.video-card').remove();
+      [...document.querySelectorAll('#unreal-col .stage-scroll > .video-card')].slice(-4).forEach((card) => card.remove());
 
       const previews = new Map();
       const previewObserver = new IntersectionObserver((entries) => {
@@ -2303,7 +2333,7 @@ html.is-android body > .dock {
       const seen = new Set();
       // new random order on every page load
       const shuffle = (a) => { a = [...new Set(a)]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-      const hover = window.matchMedia('(hover: hover)').matches;
+      const hover = !document.documentElement.classList.contains('is-android') && window.matchMedia('(hover: hover)').matches;
       let layer = null, owner = null;
       const close = () => { if (layer) layer.remove(); if (owner) owner.classList.remove('is-zoomed'); layer = owner = null; };
       const open = (p) => {
@@ -2362,7 +2392,7 @@ html.is-android body > .dock {
         }
         m.addEventListener('error', () => fig.remove());   // file not there (e.g. deleted) -> no empty tile
         fig.appendChild(m);
-        if (hover && !(m.tagName === 'VIDEO' && document.documentElement.classList.contains('is-android'))) { fig.addEventListener('pointerenter', () => open(fig)); fig.addEventListener('pointerleave', close); }
+        if (hover) { fig.addEventListener('pointerenter', () => open(fig)); fig.addEventListener('pointerleave', close); }
         grid.appendChild(fig);
       };
       window.addEventListener('scroll', close, { passive: true });

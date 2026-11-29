@@ -1006,6 +1006,7 @@ html.is-android #gallery-grid { padding: 0 !important; margin-top: 2px !importan
 html.is-android #gallery-grid > * { translate: none !important; }   /* no arched top edge on the phone */
 html.is-android main.gallery-page > #gallery.video-section { padding: 0 6px !important; }
 html.is-android #more-videos-arrow, html.is-android #previous-videos-arrow { display: none !important; }
+html.is-android #gallery .pin:hover { transform: none; }
 html.is-android #gallery .pin::after { border-color: rgba(0,0,0,.08); border-top-color: #0f0f0f; }
 /* bottom buttons (same as the other phone pages) */
 .m-dock { display: none; }
@@ -1545,7 +1546,7 @@ html.is-android .m-dock svg { width: 27px; height: 27px; }
       const seen = new Set();
       // new random order on every page load
       const shuffle = (a) => { a = [...new Set(a)]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-      const hover = window.matchMedia('(hover: hover)').matches;
+      const hover = !document.documentElement.classList.contains('is-android') && window.matchMedia('(hover: hover)').matches;
       let layer = null, owner = null;
       const close = () => { if (layer) layer.remove(); if (owner) owner.classList.remove('is-zoomed'); layer = owner = null; };
       const open = (p) => {
