@@ -778,10 +778,12 @@ body > #container > #menu > li > a.nav-home-link .nav-home { height: 2.7em; widt
 /* Items sit close to the house; hovering the house pushes them apart, leaving pulls them back */
 body > #container > #menu > li > a.nav-home-link { padding-left: 4px !important; padding-right: 4px !important; }
 body > #container > #menu > li { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-body > #container > #menu > li:has(~ li > a.nav-home-link) { transform: translateX(11px); }
-body > #container > #menu > li:has(> a.nav-home-link) ~ li { transform: translateX(-10px); }
-body > #container > #menu:has(a.nav-home-link:hover) > li:has(~ li > a.nav-home-link) { transform: translateX(-13px); }
-body > #container > #menu:has(a.nav-home-link:hover) > li:has(> a.nav-home-link) ~ li { transform: translateX(14px); }
+/* resting offsets (items sit close to the house) + a small push aside when the cursor is on any menu item */
+body > #container > #menu > li { transform: translateX(calc(var(--rest, 0px) + var(--shift, 0px))); }
+body > #container > #menu > li:has(~ li > a.nav-home-link) { --rest: 11px; }
+body > #container > #menu > li:has(> a.nav-home-link) ~ li { --rest: -10px; }
+body > #container > #menu > li:has(~ li > a:hover) { --shift: -12px; }
+body > #container > #menu > li:has(> a:hover) ~ li { --shift: 12px; }
 @media (prefers-reduced-motion: reduce) { body > #container > #menu > li { transition: none; } }
 /* Home icon: every 2 s it tries to take off like a rocket - a sharp, earthquake-like shake while two smoke jets shoot out sideways from under it */
 body > #container > #menu > li > a.nav-home-link { position: relative !important; overflow: visible !important; }
