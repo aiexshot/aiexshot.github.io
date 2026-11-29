@@ -705,9 +705,9 @@ main.gallery-page #gallery .pin-grid { --cols: 6; }
 @media (max-width:700px){ main.gallery-page #gallery .pin-grid { --cols: 2; } }
 #gallery .pin-grid.js-masonry { columns: auto !important; display: block !important; position: relative; overflow-anchor: none; }
 #gallery .pin-grid.js-masonry .pin { position: absolute !important; margin: 0 !important; width: var(--tw, 200px);
-  transition: left .55s cubic-bezier(.2,.8,.2,1), top .55s cubic-bezier(.2,.8,.2,1); }
+  transition: transform .25s cubic-bezier(.34,1.5,.5,1), box-shadow .25s; } /* tiles jump to their new place, no sliding */
 #gallery .pin-grid.js-masonry.no-anim .pin { transition: none; }
-main.animation-grid-page > #gallery.video-section { transition: width .55s cubic-bezier(.2,.8,.2,1), margin-right .55s cubic-bezier(.2,.8,.2,1); }
+main.animation-grid-page > #gallery.video-section { transition: none; } /* the panel widens instantly, without animation */
 </style>
 <style id="pin-loader">
 /* circular loader on Gallery tiles until the gif / image / video has loaded */
@@ -2219,5 +2219,6 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   </script>
   <script src="js/play-overlay.js"></script>
   <script src="js/menu-fx.js"></script>
+  <script src="js/arc-top.js"></script>
 </body>
 </html>

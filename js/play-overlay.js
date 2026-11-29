@@ -67,7 +67,7 @@
   const overlays = new WeakMap();
   const stoppedTicks = new WeakMap();
 
-  const skip = (v) => v.classList.contains('logo-anim') || v.closest('.site-logo, #container');
+  const skip = (v) => v.classList.contains('logo-anim') || v.closest('.site-logo, #container') || v.dataset.swapping === '1';  // swapping = quality switch in progress
 
   function overlayFor(v) {
     let btn = overlays.get(v);
@@ -130,7 +130,7 @@
   setInterval(() => {
     if (document.hidden) return;
     document.querySelectorAll('video').forEach((v) => {
-      if (skip(v)) return;
+      if (skip(v)) { hide(v); return; }
       if (onScreen(v) && isStopped(v)) {
         const n = (stoppedTicks.get(v) || 0) + 1;
         stoppedTicks.set(v, n);
