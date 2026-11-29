@@ -1132,6 +1132,7 @@ html.is-android .feature-stage .video-card-player {
 .assets-clip-preview .play-overlay { display: none !important; }
 .assets-clip-button:focus-visible { z-index: 1; background: transparent; }
 .assets-clip-button:focus-visible img { visibility: hidden; }
+html.is-android body > .dock-labels { z-index: 9001; }
 html.is-android body > .dock {
   position: fixed !important; top: auto !important; z-index: 9000;
 }
@@ -2747,8 +2748,9 @@ html.is-android body > .dock {
   </script>
   <nav class="dock assets-mobile-nav" aria-label="Main">
     <a href="home2.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.8.6 1.2 1.5 1.2 2.5v7.6A3.4 3.4 0 0 1 18.1 22H5.9a3.4 3.4 0 0 1-3.4-3.4V11c0-1 .4-1.9 1.2-2.5Z" fill="currentColor"/><path d="M9.1 15.6c1.7 1.3 4.1 1.3 5.8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></a>
-    <a href="collabs2.html" aria-label="Collabs">C</a>
+    <a href="collabs2.html" aria-label="Collabs"><img class="dock-collabs-icon" src="phone/images/hand_shake.jpg" alt=""></a>
     <a href="animation.html" aria-label="Assets" aria-current="page" onclick="event.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' });"><img class="dock-assets-icon" src="phone/images/cgi.jpg" alt=""></a>
   </nav>
+  <div class="dock-labels assets-mobile-nav" aria-hidden="true"><span>COLLABS</span><span>ASSETS</span></div>
 </body>
 </html>

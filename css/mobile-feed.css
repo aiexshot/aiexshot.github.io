@@ -61,3 +61,13 @@
   .dock a:active { transform: scale(.93); }
   .dock svg { width: 27px; height: 27px; }
 .dock-assets-icon { display: block; width: 42px; height: 42px; clip-path: circle(37% at 50.6% 51.8%); }
+.dock-collabs-icon { display: block; width: 60px; height: 60px; clip-path: inset(30% 18%); mix-blend-mode: multiply; }
+
+body > .dock-labels {
+  position: fixed !important; top: auto; left: 0; right: 0;
+  bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 31;
+  display: grid; grid-template-columns: repeat(3, 60px); gap: 10px; justify-content: center;
+  color: #fff; mix-blend-mode: difference; pointer-events: none;
+  text-align: center; font: 500 13px/1.15 Inter, Arial, sans-serif;
+}
+.dock-labels > :first-child { grid-column: 2; }
