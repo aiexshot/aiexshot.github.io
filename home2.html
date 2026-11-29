@@ -15,7 +15,7 @@
   :root { --ink: #0f0f0f; --muted: #606060; --chip: #f2f2f2; --lime: #d1fe17; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: #fff; color: var(--ink); font-family: Inter, Roboto, Arial, sans-serif;
-    max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+    max-width: 100%; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
   body { touch-action: pan-y; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }   /* vertical scrolling only */
 
   /* top bar, like the Pinterest app */
@@ -41,6 +41,8 @@
   .yt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .yt-dur { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.8);
     color: #fff; font: 600 13px/1.3 Inter, Arial, sans-serif; }
+  .sound-pill { position: absolute; left: 10px; top: 10px; z-index: 40; padding: 6px 11px; border: 0; border-radius: 999px;
+    background: rgba(0,0,0,.72); color: #fff; font: 600 13px/1.2 Inter, Arial, sans-serif; pointer-events: none; }
   .yt-thumb .vjs-big-play-button { display: none !important; }   /* the wobbling PLAY bubble (js/play-overlay.js) is used instead */
   .yt-thumb .video-js, .yt-thumb video { width: 100% !important; height: 100% !important; }
   .yt-meta { display: flex; align-items: flex-start; gap: 12px; padding: 12px 6px 0 12px; }
@@ -288,37 +290,86 @@
     }), { rootMargin: '400px 0px' }) : null;
     document.querySelectorAll('.yt-thumb').forEach((t) => io && io.observe(t));
 
-    // videos start by themselves (muted, looping) like on the desktop home page:
-    // each one plays while it is on screen and pauses when it scrolls away
+    // Like YouTube: only the video at the top of the screen plays, with sound. When it starts to leave the screen
+    // (scrolling down), the next one below takes over. The others stay paused and show the PLAY bubble.
+    const thumbs = [...document.querySelectorAll('.yt-thumb')];
+    let soundOK = false;        // browsers allow sound only after the visitor touched the page once
+    let active = null;          // the thumb whose video is playing
     const mount = (t) => {
       if (t._player) return t._player;
       const v = document.createElement('video');
       v.className = 'video-js vjs-big-play-centered';
-      v.muted = true; v.loop = true; v.controls = true;
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('loop', '');
+      v.loop = true; v.controls = true;
+      v.setAttribute('playsinline', ''); v.setAttribute('loop', '');
       v.poster = t.querySelector('img').src;
       t.querySelector('img').style.display = 'none';
       t.appendChild(v);
       let p;
       if (window.videojs) {
-        p = videojs(v, { controls: true, muted: true, loop: true, preload: 'auto', fill: true, html5: { vhs: { overrideNative: true } } });
+        p = videojs(v, { controls: true, loop: true, preload: 'auto', fill: true, html5: { vhs: { overrideNative: true } } });
         p.src({ src: t.dataset.src, type: 'application/x-mpegURL' });
       } else { v.src = t.dataset.src; p = v; }
       t._player = p;
+      // the visitor starts another video (PLAY bubble / controls): that one becomes the playing one
+      p.on ? p.on('play', () => claim(t)) : v.addEventListener('play', () => claim(t));
       return p;
     };
-    const tryPlay = (p) => { try { const r = p.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
-    const thumbs = [...document.querySelectorAll('.yt-thumb')];
+    const isMuted = (p) => (typeof p.muted === 'function' ? p.muted() : p.muted);
+    const setMuted = (p, m) => { if (typeof p.muted === 'function') p.muted(m); else p.muted = m; };
+    const pause = (t) => { if (t && t._player) { try { t._player.pause(); } catch (e) {} } };
+    const claim = (t) => { thumbs.forEach((o) => { if (o !== t) pause(o); }); active = t; if (soundOK) setMuted(t._player, false); hint(); };
+    const start = (t) => {
+      const p = mount(t);
+      setMuted(p, !soundOK);
+      try {
+        const r = p.play();
+        if (r && r.catch) r.catch(() => { setMuted(p, true); soundOK = false; const r2 = p.play(); if (r2 && r2.catch) r2.catch(() => {}); hint(); });
+      } catch (e) {}
+      hint();
+    };
+    // "Tap for sound" pill on the playing video while the browser keeps it muted
+    const pill = document.createElement('button');
+    pill.type = 'button'; pill.className = 'sound-pill'; pill.textContent = '🔇  Tap for sound'; pill.hidden = true;
+    function hint() {
+      if (!active || soundOK) { pill.hidden = true; return; }
+      if (pill.parentNode !== active) active.appendChild(pill);
+      pill.hidden = false;
+    }
+    const unlock = () => {
+      if (soundOK) return; soundOK = true; pill.hidden = true;
+      if (active && active._player) { setMuted(active._player, false); const r = active._player.play(); if (r && r.catch) r.catch(() => {}); }
+    };
+    ['pointerdown', 'touchend', 'keydown'].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
+
+    // which video is "at the top": the first one that is still (almost) fully below the top bar
+    const pick = () => {
+      const topBar = document.querySelector('.top').getBoundingClientRect().bottom;
+      for (const t of thumbs) {
+        const r = t.getBoundingClientRect();
+        if (r.bottom <= topBar) continue;                       // already scrolled away
+        if (r.top >= topBar - r.height * 0.25 && r.top < innerHeight - r.height * 0.3) return t;   // up to 25% hidden is still "on top"
+        if (r.top > topBar) return null;
+      }
+      return null;
+    };
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const t = pick();
+      if (t === active) return;
+      pause(active); active = t;
+      if (t) start(t); else hint();
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+
+    // load the players a little before they reach the screen, so the PLAY bubble and the video are ready
     if ('IntersectionObserver' in window) {
-      const vis = new IntersectionObserver((ents) => ents.forEach((en) => {
-        const t = en.target;
-        if (en.isIntersecting && en.intersectionRatio >= 0.35) tryPlay(mount(t));
-        else if (t._player) { try { t._player.pause(); } catch (e) {} }
-      }), { threshold: [0, 0.35, 0.7] });
-      // load the players a little before they reach the screen, so they are ready to play
       const pre = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { pre.unobserve(en.target); mount(en.target); } }), { rootMargin: '300px 0px' });
-      thumbs.forEach((t) => { vis.observe(t); pre.observe(t); });
-    } else thumbs.forEach((t) => tryPlay(mount(t)));
+      thumbs.forEach((t) => pre.observe(t));
+    } else thumbs.forEach(mount);
+    update();
   </script>
 </body>
 </html>
