@@ -959,15 +959,29 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   body > #container > #menu > li > a { animation: none !important; }
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&amp;display=swap">
 <style id="android-look">
 /* Android: white page like the Pinterest app, black "AI pics" title at the top (no animation, no lines), bottom buttons like Home / Collabs */
 html.is-android, html.is-android body { background: #fff !important; color: #0f0f0f; }
 html.is-android body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); overflow-x: clip; }
 html.is-android #cv-top-banner, html.is-android body > #container { display: none !important; }
 html.is-android main.animation-grid-page { padding-top: 0 !important; margin-top: 0 !important; background: transparent !important; }
+.inputs-top { display: none; }
+html.is-android .inputs-top { box-sizing: border-box; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+    padding: calc(14px + env(safe-area-inset-top)) 14px 12px 16px; background: rgba(255,255,255,.96);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.inputs-top .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #0f0f0f; min-width: 0; }
+.inputs-top .brand img { width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto; display: block; }
+.inputs-top .brand span { font: 800 clamp(24px, 7.2vw, 30px)/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
+.inputs-top .top-icons { margin-left: auto; display: flex; align-items: center; gap: 0; margin-right: -6px; }
+.inputs-top .top-icons a { position: relative; width: 44px; height: 50px; display: grid; place-items: center; color: #0f0f0f; border-radius: 50%; }
+.inputs-top .top-icons a:active { background: #f2f2f2; }
+.inputs-top .top-icons svg { width: 39px; height: 39px; }
+.inputs-top .top-icons .cv-ico { width: 70px; height: auto; display: block; }
+.inputs-top .top-icons a:has(.cv-ico) { width: auto; padding: 0 3px 0 0; border-radius: 14px; }
+
 html.is-android main.animation-grid-page #animation-title {
-  position: sticky; top: 0; z-index: 20; margin: 0 !important; padding: calc(14px + env(safe-area-inset-top)) 16px 12px !important;
-  background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  margin: 0 !important; padding: 8px 16px 12px !important;
   justify-content: flex-start; font-size: 34px !important; color: #0f0f0f !important; }
 html.is-android #animation-title::before, html.is-android #animation-title::after { display: none !important; content: none !important; }
 html.is-android #animation-title, html.is-android #animation-title > span, html.is-android #animation-title > span * {
@@ -999,6 +1013,17 @@ html.is-android .m-dock svg { width: 27px; height: 27px; }
 </head>
 
 <body>
+  <header class="inputs-top">
+    <a class="brand" href="home2.html" aria-label="AIEX Stuff - home"><img src="favicon/logo.png" alt=""><span>AIEX Stuff</span></a>
+    <nav class="top-icons">
+      <a href="cv/CV-Alexandru-Gonta.pdf" target="_blank" rel="noopener" aria-label="CV">
+        <img class="cv-ico" src="images/cv_icon_letters.png" alt="">
+      </a>
+      <a href="gallery2.html" aria-label="Inputs" aria-current="page">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.6 12.2 3.3 21.6a2.2 2.2 0 0 0 1.9 2.5l15.6 2.2a2.2 2.2 0 0 0 2.4-1.6L7.6 22.5a3 3 0 0 1-2.6-3.3z" fill="currentColor"/><rect x="7.2" y="5.2" width="21.3" height="16.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12.6" cy="10.4" r="2" fill="currentColor"/><path d="M8.6 20.4l5.6-6 3.4 3.4 4.4-5.4 5.4 6.4v1.6z" fill="currentColor"/></svg>
+      </a>
+    </nav>
+  </header>
 
   <div class="cv-top-banner" id="cv-top-banner">
     <div class="cv-banner-center">
