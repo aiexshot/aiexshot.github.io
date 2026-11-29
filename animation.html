@@ -1065,6 +1065,22 @@ html.is-android .animation-grid-page .section-title::after { display: none !impo
 html:not(.is-android) .assets-mobile-feed,
 html.is-android #more-videos-arrow,
 html.is-android #previous-videos-arrow { display: none !important; }
+html.is-android .assets-mobile-feed .yt-thumb { scroll-margin-top: 0; }
+html.is-android .animation-grid-page .video-card:hover .video-card-player,
+html.is-android #gallery .pin:has(video):hover { transform: none; }
+html.is-android .assets-mobile-feed .vjs-fullscreen-control,
+html.is-android .assets-mobile-feed video::-webkit-media-controls-fullscreen-button { display: none !important; }
+html.is-android .assets-mobile-feed iframe { display: block; width: 100%; height: 100%; border: 0; }
+.assets-clip-button {
+  display: grid; place-items: center; position: absolute; inset: 0;
+  width: 100%; height: 100%; padding: 0; border: 0; background: #111; cursor: pointer;
+}
+.assets-clip-button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.assets-clip-button span {
+  position: relative; width: min(56%, 104px); max-height: 82%; aspect-ratio: 1;
+  background: url("images/play_button.png") center / contain no-repeat;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,.3));
+}
 html.is-android body > .dock {
   position: fixed !important; top: auto !important; z-index: 9000;
 }
@@ -1113,10 +1129,10 @@ html.is-android body > .dock {
     <h2 class="section-title section-title--first is-active" id="animation-title"><span>Animation</span></h2>
     <div class="assets-mobile-feed">
       <article class="yt-card">
-        <button class="yt-thumb" type="button" data-src="https://stream.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play Animation video">
+        <div class="yt-thumb" data-src="https://stream.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play Animation video">
           <img src="https://image.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y/thumbnail.jpg?width=1920" alt="" decoding="async">
           <span class="yt-dur" hidden></span>
-        </button>
+        </div>
       </article>
     </div>
     <div class="video-grid feature-stage">
@@ -1576,13 +1592,100 @@ html.is-android body > .dock {
   </main>
 
 
-  <script>
-    if (document.documentElement.classList.contains('is-android')) {
-      document.getElementById('animation-video-1').closest('.video-card').remove();
-      document.querySelector('.assets-mobile-feed').classList.add('feed');
-    }
-  </script>
   <script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
+  <script>
+    (() => {
+      if (!document.documentElement.classList.contains('is-android')) return;
+      document.getElementById('animation-video-1').closest('.video-card').remove();
+
+      const hero = document.querySelector('.assets-mobile-feed .yt-thumb');
+      const stage = document.querySelector('.feature-stage');
+      const duration = hero.querySelector('.yt-dur');
+      let current = { src: hero.dataset.src, poster: hero.querySelector('img').src, label: 'Animation video' };
+      let player;
+
+      function playFeatured(muted) {
+        if (player) {
+          player.dispose();
+          player = null;
+        }
+        hero.replaceChildren();
+        duration.hidden = true;
+        if (current.youtube) {
+          const frame = document.createElement('iframe');
+          frame.src = 'https://www.youtube-nocookie.com/embed/' + current.youtube + '?rel=0&autoplay=1&playsinline=1&fs=0';
+          frame.title = current.label;
+          frame.allow = 'autoplay; encrypted-media';
+          hero.append(frame);
+          return;
+        }
+
+        const video = document.createElement('video');
+        video.className = 'video-js vjs-big-play-centered';
+        video.controls = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.setAttribute('controlslist', 'nofullscreen');
+        video.muted = muted;
+        video.poster = current.poster;
+        video.setAttribute('aria-label', current.label);
+        hero.append(video, duration);
+        if (window.videojs) {
+          player = videojs(video, { controls: true, loop: true, fill: true, muted, userActions: { doubleClick: false }, controlBar: { fullscreenToggle: false }, html5: { vhs: { overrideNative: true } } });
+          player.src({ src: current.src, type: 'application/x-mpegURL' });
+        } else {
+          video.src = current.src;
+        }
+        const playback = player || video;
+        video.addEventListener('loadedmetadata', () => {
+          const seconds = Math.round(video.duration);
+          if (!Number.isFinite(seconds) || seconds <= 0) return;
+          duration.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+          duration.hidden = false;
+        });
+        playback.play()?.catch(() => {});
+      }
+
+      stage.querySelectorAll('.video-card-player').forEach((box) => {
+        const source = box.querySelector('source[data-src]');
+        const youtube = box.dataset.yt;
+        if (!source && !youtube) return;
+        const facade = box.querySelector('.yt-facade');
+        let clip = {
+          src: source?.dataset.src,
+          youtube,
+          poster: box.querySelector('video')?.poster || facade?.querySelector('img')?.src,
+          label: facade?.getAttribute('aria-label')?.replace(/^Play /, '') || 'Animation video'
+        };
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'assets-clip-button';
+        const poster = document.createElement('img');
+        poster.alt = '';
+        poster.loading = 'lazy';
+        const icon = document.createElement('span');
+        icon.setAttribute('aria-hidden', 'true');
+        button.append(poster, icon);
+        box.classList.remove('yt-player');
+        box.removeAttribute('data-yt');
+        box.replaceChildren(button);
+
+        function updateThumbnail() {
+          poster.src = clip.poster;
+          button.setAttribute('aria-label', 'Play ' + clip.label);
+        }
+        updateThumbnail();
+        button.addEventListener('click', () => {
+          [current, clip] = [clip, current];
+          updateThumbnail();
+          playFeatured(false);
+          hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      playFeatured(true);
+    })();
+  </script>
 
 
 
@@ -1707,11 +1810,12 @@ html.is-android body > .dock {
           return;
         }
         const f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&vq=hd1080';   // ask YouTube for 1080p
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&vq=hd1080';
+        if (document.documentElement.classList.contains('is-android')) f.src += '&fs=0';
         f.title = 'YouTube video';
         f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         f.referrerPolicy = 'strict-origin-when-cross-origin';
-        f.allowFullscreen = true;
+        f.allowFullscreen = !document.documentElement.classList.contains('is-android');
         box.innerHTML = '';
         box.appendChild(f);
       });
@@ -1945,7 +2049,7 @@ html.is-android body > .dock {
     (() => {
       const stage = document.querySelector('.feature-stage');
       const col = document.querySelector('#anim-col .stage-scroll');
-      if (!stage || !col || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (document.documentElement.classList.contains('is-android') || !stage || !col || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const INTERVAL = 10000, DURATION = 900;
       let slot = 0, visible = true, busy = false;
       const isEmpty = (c) => !!c.querySelector('.empty-video-slot');
@@ -2119,7 +2223,7 @@ html.is-android body > .dock {
         }
         m.addEventListener('error', () => fig.remove());   // file not there (e.g. deleted) -> no empty tile
         fig.appendChild(m);
-        if (hover) { fig.addEventListener('pointerenter', () => open(fig)); fig.addEventListener('pointerleave', close); }
+        if (hover && !(m.tagName === 'VIDEO' && document.documentElement.classList.contains('is-android'))) { fig.addEventListener('pointerenter', () => open(fig)); fig.addEventListener('pointerleave', close); }
         grid.appendChild(fig);
       };
       window.addEventListener('scroll', close, { passive: true });
@@ -2268,7 +2372,7 @@ html.is-android body > .dock {
   <script>
     // Small Animation / Unreal Engine videos: hover shows the video bigger (the same player, moved into a floating layer)
     (() => {
-      if (!window.matchMedia('(hover: hover)').matches) return;
+      if (document.documentElement.classList.contains('is-android') || !window.matchMedia('(hover: hover)').matches) return;
       let layer = null, card = null, player = null;
       const close = () => {
         if (!layer) return;
@@ -2315,6 +2419,7 @@ html.is-android body > .dock {
   <script>
     // Rig: play opens the video big in a lightbox (click outside, the X or Esc closes it)
     (() => {
+      if (document.documentElement.classList.contains('is-android')) return;
       const grid = document.getElementById('rig-grid');
       if (!grid) return;
       grid.addEventListener('click', (e) => {
@@ -2352,11 +2457,12 @@ html.is-android body > .dock {
         // opens from the card size and grows
         big = false; lb.classList.add('is-small');
         const f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&vq=hd1080';   // ask YouTube for 1080p
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&vq=hd1080';
+        if (document.documentElement.classList.contains('is-android')) f.src += '&fs=0';
         f.title = 'YouTube video';
         f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         f.referrerPolicy = 'strict-origin-when-cross-origin';
-        f.allowFullscreen = true;
+        f.allowFullscreen = !document.documentElement.classList.contains('is-android');
         bx.appendChild(f);
         const close = () => { alive = false; lb.remove(); document.removeEventListener('keydown', onKey); if (window._rigLb === api) window._rigLb = null; };
         const onKey = (ev) => { if (ev.key === 'Escape') close(); };
@@ -2416,8 +2522,7 @@ html.is-android body > .dock {
   <nav class="dock assets-mobile-nav" aria-label="Main">
     <a href="home2.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.8.6 1.2 1.5 1.2 2.5v7.6A3.4 3.4 0 0 1 18.1 22H5.9a3.4 3.4 0 0 1-3.4-3.4V11c0-1 .4-1.9 1.2-2.5Z" fill="currentColor"/><path d="M9.1 15.6c1.7 1.3 4.1 1.3 5.8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></a>
     <a href="collabs2.html" aria-label="Collabs">C</a>
-    <a href="animation.html" aria-label="Assets" aria-current="page">A</a>
+    <a href="animation.html" aria-label="Assets" aria-current="page" onclick="event.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' });">A</a>
   </nav>
-  <script src="js/mobile-feed.js"></script>
 </body>
 </html>
