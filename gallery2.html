@@ -1020,6 +1020,7 @@ html.is-android main.gallery-page > #gallery.video-section { padding: 0 6px !imp
 html.is-android #more-videos-arrow, html.is-android #previous-videos-arrow { display: none !important; }
 html.is-android #gallery .pin:hover { transform: none !important; }
 html.is-android body > .pin-zoom { position: fixed !important; pointer-events: auto; z-index: 9999; }
+body > .pin-zoom.pin-zoom-windows { position: fixed !important; z-index: 9999; }
 html.is-android #gallery .pin::after { border-color: rgba(0,0,0,.08); border-top-color: #0f0f0f; }
 /* bottom buttons (same as the other phone pages) */
 .m-dock { display: none; }
@@ -1574,6 +1575,7 @@ body > .dock-labels {
       const shuffle = (a) => { a = [...new Set(a)]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
       const isAndroid = document.documentElement.classList.contains('is-android');
       const hover = !isAndroid && window.matchMedia('(hover: hover)').matches;
+      const isWindows = !isAndroid && /Windows/i.test(navigator.userAgent);
       let layer = null, owner = null;
       const close = () => { if (layer) layer.remove(); if (owner) owner.classList.remove('is-zoomed'); layer = owner = null; };
       const open = (p) => {
@@ -1583,7 +1585,7 @@ body > .dock-labels {
         const nw = m.naturalWidth || m.videoWidth || 4, nh = m.naturalHeight || m.videoHeight || 3;
         const r = p.getBoundingClientRect();
         const vw = innerWidth, vh = innerHeight, pad = 12;
-        let w = r.width * 1.9, h = w * nh / nw;
+        let w = r.width * (isWindows ? 2.8 : 1.9), h = w * nh / nw;
         const maxH = vh - 2 * pad - 60, maxW = vw - 2 * pad;
         if (h > maxH) { h = maxH; w = h * nw / nh; }
         if (w > maxW) { w = maxW; h = w * nh / nw; }
@@ -1591,7 +1593,7 @@ body > .dock-labels {
         x = Math.max(pad, Math.min(x, vw - pad - w));
         y = Math.max(pad + 50, Math.min(y, vh - pad - h));
         layer = document.createElement('div');
-        layer.className = 'pin-zoom';
+        layer.className = isWindows ? 'pin-zoom pin-zoom-windows' : 'pin-zoom';
         Object.assign(layer.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
         layer.style.setProperty('--tx', (r.left + r.width / 2 - x) + 'px');
         layer.style.setProperty('--ty', (r.top + r.height / 2 - y) + 'px');
