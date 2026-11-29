@@ -1718,7 +1718,7 @@ html.is-android body > .dock {
           if (!muted) playback?.play()?.catch(() => {});
         }
 
-        function playFeatured() {
+        function playFeatured(resolution) {
           if (player) {
             player.dispose();
             player = null;
@@ -1741,6 +1741,12 @@ html.is-android body > .dock {
             return;
           }
 
+          const url = new URL(current.src);
+          if (resolution) {
+            url.searchParams.set('min_resolution', resolution);
+            url.searchParams.set('max_resolution', resolution);
+          }
+          const sourceUrl = url.href;
           const video = document.createElement('video');
           video.className = 'video-js vjs-big-play-centered';
           video.controls = true;
@@ -1755,7 +1761,6 @@ html.is-android body > .dock {
           hero.append(video);
           if (window.videojs) {
             player = videojs(video, { controls: true, loop: true, fill: true, muted, autoplay: muted ? 'muted' : false, userActions: { doubleClick: false }, controlBar: { fullscreenToggle: false }, html5: { vhs: { overrideNative: true } } });
-            const sourceUrl = current.src;
             const featuredPlayer = player;
             if (/[?&]min_resolution=/.test(sourceUrl)) {
               featuredPlayer.one('error', () => {
@@ -1769,7 +1774,7 @@ html.is-android body > .dock {
             }
             featuredPlayer.src({ src: sourceUrl, type: 'application/x-mpegURL' });
           } else {
-            video.src = current.src;
+            video.src = sourceUrl;
           }
           playback = player || video;
           playback.play()?.catch(() => {});
@@ -1828,8 +1833,8 @@ html.is-android body > .dock {
             video.dataset.swapping = '1';
             preview.append(video);
             const url = new URL(clip.src);
-            url.searchParams.delete('min_resolution');
-            url.searchParams.set('max_resolution', '480p');
+            url.searchParams.set('min_resolution', '360p');
+            url.searchParams.set('max_resolution', '360p');
             if (window.videojs) {
               previewPlayer = videojs(video, {
                 controls: false, muted: true, autoplay: 'muted', loop: true, fill: true,
@@ -1851,7 +1856,7 @@ html.is-android body > .dock {
             stopPreview();
             [current, clip] = [clip, current];
             updateThumbnail();
-            playFeatured();
+            playFeatured('540p');
             startPreview();
             hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
