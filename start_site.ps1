@@ -1,7 +1,7 @@
 # Small local web server for the portfolio (no install needed - uses Windows PowerShell).
 # Serves this folder at http://localhost:8000/ and lists folders, so the Gallery
 # picks up every file in images\for_animation_page by itself.
-param([int]$Port = 8000)
+param([int]$Port = 8000, [switch]$Mobile)
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $types = @{
   '.html'='text/html; charset=utf-8'; '.htm'='text/html; charset=utf-8'; '.css'='text/css'; '.js'='application/javascript';
@@ -19,7 +19,29 @@ foreach ($p in $Port..($Port + 20)) {
 }
 if (-not $listener) { Write-Host "Nu am gasit niciun port liber intre 8000 si 8020."; Read-Host; exit }
 Write-Host "Site-ul ruleaza la http://localhost:$Port/  -  inchide fereastra ca sa-l opresti."
-Start-Process "http://localhost:$Port/animation.html"
+if ($Mobile) {
+  # Android preview: a phone-sized Chrome window (separate profile) that reports itself as an Android phone, with touch on
+  $url = "http://localhost:$Port/index.html"
+  $browser = @(
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+    "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe",
+    "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+    "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
+  ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+  if ($browser) {
+    $ua = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+    Start-Process $browser -ArgumentList @(
+      "--user-data-dir=""$env:TEMP\aiex-android-preview""", '--no-first-run', '--no-default-browser-check',
+      "--user-agent=""$ua""", '--touch-events=enabled', '--window-size=430,932', '--window-position=60,40', "--app=$url")
+    Write-Host "Preview Android deschis intr-o fereastra de marimea unui telefon."
+  } else {
+    Write-Host "Nu am gasit Chrome sau Edge - deschid pagina in browserul obisnuit."
+    Start-Process $url
+  }
+} else {
+  Start-Process "http://localhost:$Port/animation.html"
+}
 while ($listener.IsListening) {
   $ctx = $listener.GetContext()
   $req = $ctx.Request; $res = $ctx.Response

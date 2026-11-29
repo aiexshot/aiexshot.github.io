@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+<script>
+  // On Android the home page is home2.html - the old home page below is only for computers (and other phones)
+  if (/Android/i.test(navigator.userAgent)) location.replace('home2.html' + location.hash);
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home</title>
 
