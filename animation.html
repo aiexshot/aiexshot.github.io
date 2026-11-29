@@ -1640,7 +1640,7 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
           return;
         }
         const f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1';
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&vq=hd1080';   // ask YouTube for 1080p
         f.title = 'YouTube video';
         f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -2285,7 +2285,7 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
         // opens from the card size and grows
         big = false; lb.classList.add('is-small');
         const f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1';
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&vq=hd1080';   // ask YouTube for 1080p
         f.title = 'YouTube video';
         f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         f.referrerPolicy = 'strict-origin-when-cross-origin';

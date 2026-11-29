@@ -11,68 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://vjs.zencdn.net/8.23.4/video-js.css">
-<style>
-  :root { --ink: #0f0f0f; --muted: #606060; --chip: #f2f2f2; --lime: #d1fe17; }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: #fff; color: var(--ink); font-family: Inter, Roboto, Arial, sans-serif;
-    max-width: 100%; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
-  body { touch-action: pan-y; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }   /* vertical scrolling only */
-
-  /* top bar, like the Pinterest app */
-  .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
-    padding: calc(14px + env(safe-area-inset-top)) 14px 12px 16px; background: rgba(255,255,255,.96);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); min-width: 0; }
-  .brand img { width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto; display: block; }
-  .brand span { font: 800 30px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
-  .top-icons { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-  .top-icons a { position: relative; width: 46px; height: 46px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
-  .top-icons a:active { background: var(--chip); }
-  .top-icons svg { width: 34px; height: 34px; }
-  .top-icons .cv-ico { width: 64px; height: auto; display: block; }
-  .top-icons a:has(.cv-ico) { width: auto; padding: 0 4px; border-radius: 14px; }
-  .top-icons .dot { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; background: #e60023; border: 2px solid #fff; }
-
-  /* video list, like the YouTube app */
-  .feed { display: block; }
-  .yt-card { margin: 0 0 22px; }
-  .yt-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; margin: 0;
-    background: #111; overflow: hidden; cursor: pointer; }
-  .yt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .yt-dur { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.8);
-    color: #fff; font: 600 13px/1.3 Inter, Arial, sans-serif; }
-  .sound-pill { position: absolute; left: 10px; top: 10px; z-index: 40; padding: 6px 11px; border: 0; border-radius: 999px;
-    background: rgba(0,0,0,.72); color: #fff; font: 600 13px/1.2 Inter, Arial, sans-serif; pointer-events: none; }
-  .yt-thumb .vjs-big-play-button { display: none !important; }   /* the wobbling PLAY bubble (js/play-overlay.js) is used instead */
-  .yt-thumb .video-js, .yt-thumb video { width: 100% !important; height: 100% !important; }
-  .yt-meta { display: flex; align-items: flex-start; gap: 12px; padding: 12px 6px 0 12px; }
-  .yt-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: #111; }
-  .yt-text { flex: 1 1 auto; min-width: 0; }
-  .yt-text h2 { margin: 0; font: 500 16px/1.35 Inter, Roboto, Arial, sans-serif; color: var(--ink);
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .yt-sub { margin-top: 3px; font: 400 13px/1.4 Inter, Roboto, Arial, sans-serif; color: var(--muted); }
-  .yt-desc { margin-top: 4px; font: 400 12.5px/1.45 Inter, Roboto, Arial, sans-serif; color: #5f5f5f;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .yt-desc.is-open { display: block; -webkit-line-clamp: unset; }
-  .yt-desc a { color: #065fd4; }
-  .yt-desc strong { font-weight: 600; }
-  .yt-more { flex: 0 0 auto; width: 36px; height: 36px; margin-top: -4px; border: 0; padding: 0; background: none; border-radius: 50%; color: var(--ink); }
-  .yt-more svg { width: 20px; height: 20px; fill: currentColor; }
-  .yt-more:active { background: var(--chip); }
-
-  /* floating bottom buttons, like the Pinterest app */
-  .dock { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30;
-    display: flex; justify-content: center; gap: 12px; pointer-events: none; }
-  /* each button has the shape of button.png (used as a mask); the shadow follows that shape */
-  .dock a { pointer-events: auto; position: relative; width: 76px; height: 76px; display: grid; place-items: center; isolation: isolate;
-    color: var(--ink); text-decoration: none; background: none; border-radius: 0;
-    filter: drop-shadow(0 6px 12px rgba(0,0,0,.16)) drop-shadow(0 1px 2px rgba(0,0,0,.10));
-    font: 800 34px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.03em; transition: transform .15s; }
-  .dock a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
-    -webkit-mask: url("images/button_mask.png") center / 100% 100% no-repeat; mask: url("images/button_mask.png") center / 100% 100% no-repeat; }
-  .dock a:active { transform: scale(.93); }
-  .dock svg { width: 34px; height: 34px; }
-</style>
+<link rel="stylesheet" href="css/mobile-feed.css">
 </head>
 <body>
   <header class="top">
@@ -90,7 +29,7 @@
 
   <main class="feed">
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/8fW1cb9vrCOt1RocCaHilbtpILES2eb01I02ki587neXY.m3u8?max_resolution=720p" aria-label="Play: AI Video Generation with Multiple References">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/8fW1cb9vrCOt1RocCaHilbtpILES2eb01I02ki587neXY.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: AI Video Generation with Multiple References">
         <img src="https://image.mux.com/8fW1cb9vrCOt1RocCaHilbtpILES2eb01I02ki587neXY/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -105,7 +44,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/MMU1uMzCUwpwVAHh5pMCg3V00Efg89jSG00saNKtAhOAE.m3u8?max_resolution=720p" aria-label="Play: Virgin Media Commercial Film">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/MMU1uMzCUwpwVAHh5pMCg3V00Efg89jSG00saNKtAhOAE.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: Virgin Media Commercial Film">
         <img src="https://image.mux.com/MMU1uMzCUwpwVAHh5pMCg3V00Efg89jSG00saNKtAhOAE/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -120,7 +59,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/QOHmjikAvqVq026r8Lv1tYBSvGYbE01tDCO1N9Ebj6ue4.m3u8?max_resolution=720p" aria-label="Play: AI Character Replacement 4K">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/QOHmjikAvqVq026r8Lv1tYBSvGYbE01tDCO1N9Ebj6ue4.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: AI Character Replacement 4K">
         <img src="https://image.mux.com/QOHmjikAvqVq026r8Lv1tYBSvGYbE01tDCO1N9Ebj6ue4/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -135,7 +74,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/JH2JcVAbI00HGaJuuXn01YxkIp4Ev5ip01GIvn3FpWszuU.m3u8?max_resolution=720p" aria-label="Play: A$AP Rocky Music Video Edit">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/JH2JcVAbI00HGaJuuXn01YxkIp4Ev5ip01GIvn3FpWszuU.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: A$AP Rocky Music Video Edit">
         <img src="https://image.mux.com/JH2JcVAbI00HGaJuuXn01YxkIp4Ev5ip01GIvn3FpWszuU/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -150,7 +89,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/U5LTzeINvrCMagW6Wz021Fx01WECo9rIPiqVTehBdqRgo.m3u8?max_resolution=720p" aria-label="Play: Fully Local AI Video Generation">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/U5LTzeINvrCMagW6Wz021Fx01WECo9rIPiqVTehBdqRgo.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: Fully Local AI Video Generation">
         <img src="https://image.mux.com/U5LTzeINvrCMagW6Wz021Fx01WECo9rIPiqVTehBdqRgo/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -165,7 +104,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/zXN00TIczRQfqpq00txD7300QEx02TBRg201UINZFLyYU7JU.m3u8?max_resolution=720p" aria-label="Play: CGI Music Video">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/zXN00TIczRQfqpq00txD7300QEx02TBRg201UINZFLyYU7JU.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: CGI Music Video">
         <img src="https://image.mux.com/zXN00TIczRQfqpq00txD7300QEx02TBRg201UINZFLyYU7JU/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -180,7 +119,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/B3sVkPon4pFcBzuysFDOzQmniydFZ00PNTgb9r9mQfW00.m3u8?max_resolution=720p" aria-label="Play: Carrefour Commercial Film">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/B3sVkPon4pFcBzuysFDOzQmniydFZ00PNTgb9r9mQfW00.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: Carrefour Commercial Film">
         <img src="https://image.mux.com/B3sVkPon4pFcBzuysFDOzQmniydFZ00PNTgb9r9mQfW00/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -195,7 +134,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/5Am9gbtQXx4p00m5VAngxlmcbESM314FebFUVnBKpx1k.m3u8?max_resolution=720p" aria-label="Play: Mentos Commercial Film">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/5Am9gbtQXx4p00m5VAngxlmcbESM314FebFUVnBKpx1k.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: Mentos Commercial Film">
         <img src="https://image.mux.com/5Am9gbtQXx4p00m5VAngxlmcbESM314FebFUVnBKpx1k/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -210,7 +149,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/35NYEzzZkkctW00Nns302p2gh02LWEGEPuJ3PDoPUDIUqY.m3u8?max_resolution=720p" aria-label="Play: Leberg Commercial Film">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/35NYEzzZkkctW00Nns302p2gh02LWEGEPuJ3PDoPUDIUqY.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: Leberg Commercial Film">
         <img src="https://image.mux.com/35NYEzzZkkctW00Nns302p2gh02LWEGEPuJ3PDoPUDIUqY/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -225,7 +164,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/p01j01ZDWWMVEpoCLsJC9x9UDp72gzYC6ltRYfAoQjgv4.m3u8?max_resolution=720p" aria-label="Play: Unreal Engine Assets">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/p01j01ZDWWMVEpoCLsJC9x9UDp72gzYC6ltRYfAoQjgv4.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: Unreal Engine Assets">
         <img src="https://image.mux.com/p01j01ZDWWMVEpoCLsJC9x9UDp72gzYC6ltRYfAoQjgv4/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -240,7 +179,7 @@
       </div>
     </article>
     <article class="yt-card">
-      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/rvCHafaC2ZfqCLWgYxizVDRcHvhMyZA302FrAqY00Rfaw.m3u8?max_resolution=720p" aria-label="Play: Heineken Backgrounds for Presentation">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/rvCHafaC2ZfqCLWgYxizVDRcHvhMyZA302FrAqY00Rfaw.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play: Heineken Backgrounds for Presentation">
         <img src="https://image.mux.com/rvCHafaC2ZfqCLWgYxizVDRcHvhMyZA302FrAqY00Rfaw/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
         <span class="yt-dur" hidden></span>
       </button>
@@ -258,120 +197,12 @@
 
   <nav class="dock" aria-label="Main">
     <a href="home2.html" aria-current="page" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.8.6 1.2 1.5 1.2 2.5v7.6A3.4 3.4 0 0 1 18.1 22H5.9a3.4 3.4 0 0 1-3.4-3.4V11c0-1 .4-1.9 1.2-2.5Z" fill="currentColor"/><path d="M9.1 15.6c1.7 1.3 4.1 1.3 5.8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></a>
-    <a href="projects.html" aria-label="Collabs">C</a>
+    <a href="collabs2.html" aria-label="Collabs">C</a>
     <a href="gallery2.html" aria-label="Pics">P</a>
   </nav>
 
   <script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
   <script src="js/play-overlay.js"></script>
-  <script>
-    // Home button on this page: back to the top
-    document.querySelector('.dock a[aria-current="page"]').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
-
-    // description: 2 lines under the title; the three-dot button (or tapping the text) shows all of it
-    document.querySelectorAll('.yt-more').forEach((b) => b.addEventListener('click', () => {
-      const d = b.closest('.yt-card').querySelector('.yt-desc'); const open = d.classList.toggle('is-open'); b.setAttribute('aria-expanded', String(open));
-    }));
-    document.querySelectorAll('.yt-desc').forEach((d) => d.addEventListener('click', (e) => { if (!e.target.closest('a')) d.classList.toggle('is-open'); }));
-
-    // duration badge: read the length from the video's playlist when the card comes near the screen
-    const fmt = (s) => { s = Math.round(s); const m = Math.floor(s / 60), h = Math.floor(m / 60);
-      return (h ? h + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
-    const durOf = async (url) => {
-      const master = await (await fetch(url)).text();
-      const line = master.split('\n').find((l) => l && !l.startsWith('#'));
-      const media = line ? await (await fetch(new URL(line.trim(), url))).text() : master;
-      return media.split('\n').reduce((t, l) => t + (l.startsWith('#EXTINF:') ? parseFloat(l.slice(8)) || 0 : 0), 0);
-    };
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((en) => {
-      if (!en.isIntersecting) return; io.unobserve(en.target);
-      const badge = en.target.querySelector('.yt-dur');
-      durOf(en.target.dataset.src).then((d) => { if (d > 0) { badge.textContent = fmt(d); badge.hidden = false; } }).catch(() => {});
-    }), { rootMargin: '400px 0px' }) : null;
-    document.querySelectorAll('.yt-thumb').forEach((t) => io && io.observe(t));
-
-    // Like YouTube: only the video at the top of the screen plays, with sound. When it starts to leave the screen
-    // (scrolling down), the next one below takes over. The others stay paused and show the PLAY bubble.
-    const thumbs = [...document.querySelectorAll('.yt-thumb')];
-    let soundOK = false;        // browsers allow sound only after the visitor touched the page once
-    let active = null;          // the thumb whose video is playing
-    const mount = (t) => {
-      if (t._player) return t._player;
-      const v = document.createElement('video');
-      v.className = 'video-js vjs-big-play-centered';
-      v.loop = true; v.controls = true;
-      v.setAttribute('playsinline', ''); v.setAttribute('loop', '');
-      v.poster = t.querySelector('img').src;
-      t.querySelector('img').style.display = 'none';
-      t.appendChild(v);
-      let p;
-      if (window.videojs) {
-        p = videojs(v, { controls: true, loop: true, preload: 'auto', fill: true, html5: { vhs: { overrideNative: true } } });
-        p.src({ src: t.dataset.src, type: 'application/x-mpegURL' });
-      } else { v.src = t.dataset.src; p = v; }
-      t._player = p;
-      // the visitor starts another video (PLAY bubble / controls): that one becomes the playing one
-      p.on ? p.on('play', () => claim(t)) : v.addEventListener('play', () => claim(t));
-      return p;
-    };
-    const isMuted = (p) => (typeof p.muted === 'function' ? p.muted() : p.muted);
-    const setMuted = (p, m) => { if (typeof p.muted === 'function') p.muted(m); else p.muted = m; };
-    const pause = (t) => { if (t && t._player) { try { t._player.pause(); } catch (e) {} } };
-    const claim = (t) => { thumbs.forEach((o) => { if (o !== t) pause(o); }); active = t; if (soundOK) setMuted(t._player, false); hint(); };
-    const start = (t) => {
-      const p = mount(t);
-      setMuted(p, !soundOK);
-      try {
-        const r = p.play();
-        if (r && r.catch) r.catch(() => { setMuted(p, true); soundOK = false; const r2 = p.play(); if (r2 && r2.catch) r2.catch(() => {}); hint(); });
-      } catch (e) {}
-      hint();
-    };
-    // "Tap for sound" pill on the playing video while the browser keeps it muted
-    const pill = document.createElement('button');
-    pill.type = 'button'; pill.className = 'sound-pill'; pill.textContent = '🔇  Tap for sound'; pill.hidden = true;
-    function hint() {
-      if (!active || soundOK) { pill.hidden = true; return; }
-      if (pill.parentNode !== active) active.appendChild(pill);
-      pill.hidden = false;
-    }
-    const unlock = () => {
-      if (soundOK) return; soundOK = true; pill.hidden = true;
-      if (active && active._player) { setMuted(active._player, false); const r = active._player.play(); if (r && r.catch) r.catch(() => {}); }
-    };
-    ['pointerdown', 'touchend', 'keydown'].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
-
-    // which video plays: the top one until about a third of it is hidden under the top bar;
-    // after that, the one nearest the middle of the screen plays instead
-    const pick = () => {
-      const topBar = document.querySelector('.top').getBoundingClientRect().bottom;
-      const vis = thumbs.map((t) => [t, t.getBoundingClientRect()]).filter(([, r]) => r.bottom > topBar + 20 && r.top < innerHeight - 20);
-      if (!vis.length) return null;
-      const [first, fr] = vis[0];
-      if (fr.top >= topBar - fr.height * 0.35) return first;   // switches once about a third of the top video is hidden
-      const mid = (topBar + innerHeight) / 2;
-      let best = null, bd = Infinity;
-      vis.forEach(([t, r]) => { if (t === first) return; const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) { bd = d; best = t; } });
-      return best || first;
-    };
-    let queued = false;
-    const update = () => {
-      queued = false;
-      const t = pick();
-      if (t === active) return;
-      pause(active); active = t;
-      if (t) start(t); else hint();
-    };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-    addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', queue);
-
-    // load the players a little before they reach the screen, so the PLAY bubble and the video are ready
-    if ('IntersectionObserver' in window) {
-      const pre = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { pre.unobserve(en.target); mount(en.target); } }), { rootMargin: '300px 0px' });
-      thumbs.forEach((t) => pre.observe(t));
-    } else thumbs.forEach(mount);
-    update();
-  </script>
+  <script src="js/mobile-feed.js"></script>
 </body>
 </html>

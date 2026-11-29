@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+<script>
+  // On Android the Collabs page is collabs2.html (mobile list); this page is for computers (and other phones)
+  if (/Android/i.test(navigator.userAgent)) location.replace('collabs2.html' + location.hash);
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Collabs</title>
 

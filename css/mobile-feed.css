@@ -1,0 +1,63 @@
+/* Mobile (Android) pages: Pinterest-style top bar and bottom buttons, YouTube-style video list. Used by home2.html and collabs2.html */
+
+  :root { --ink: #0f0f0f; --muted: #606060; --chip: #f2f2f2; --lime: #d1fe17; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #fff; color: var(--ink); font-family: Inter, Roboto, Arial, sans-serif;
+    max-width: 100%; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
+  body { touch-action: pan-y; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }   /* vertical scrolling only */
+
+  /* top bar, like the Pinterest app */
+  .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+    padding: calc(14px + env(safe-area-inset-top)) 14px 12px 16px; background: rgba(255,255,255,.96);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); min-width: 0; }
+  .brand img { width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto; display: block; }
+  .brand span { font: 800 30px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
+  .top-icons { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .top-icons a { position: relative; width: 46px; height: 46px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
+  .top-icons a:active { background: var(--chip); }
+  .top-icons svg { width: 34px; height: 34px; }
+  .top-icons .cv-ico { width: 64px; height: auto; display: block; }
+  .top-icons a:has(.cv-ico) { width: auto; padding: 0 4px; border-radius: 14px; }
+  .top-icons .dot { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; background: #e60023; border: 2px solid #fff; }
+
+  /* video list, like the YouTube app */
+  .feed { display: block; }
+  .yt-card { margin: 0 0 22px; }
+  .yt-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; margin: 0;
+    background: #111; overflow: hidden; cursor: pointer; }
+  .yt-thumb { max-height: 78vh; }   /* tall (vertical) videos don't take more than ~3/4 of the screen */
+  .yt-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .yt-dur { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.8);
+    color: #fff; font: 600 13px/1.3 Inter, Arial, sans-serif; }
+  .sound-pill { position: absolute; left: 10px; top: 10px; z-index: 40; padding: 6px 11px; border: 0; border-radius: 999px;
+    background: rgba(0,0,0,.72); color: #fff; font: 600 13px/1.2 Inter, Arial, sans-serif; pointer-events: none; }
+  .yt-thumb .vjs-big-play-button { display: none !important; }   /* the wobbling PLAY bubble (js/play-overlay.js) is used instead */
+  .yt-thumb .video-js, .yt-thumb video { width: 100% !important; height: 100% !important; }
+  .yt-meta { display: flex; align-items: flex-start; gap: 12px; padding: 12px 6px 0 12px; }
+  .yt-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: #111; }
+  .yt-text { flex: 1 1 auto; min-width: 0; }
+  .yt-text h2 { margin: 0; font: 500 16px/1.35 Inter, Roboto, Arial, sans-serif; color: var(--ink);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .yt-sub { margin-top: 3px; font: 400 13px/1.4 Inter, Roboto, Arial, sans-serif; color: var(--muted); }
+  .yt-desc { margin-top: 4px; font: 400 12.5px/1.45 Inter, Roboto, Arial, sans-serif; color: #5f5f5f;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .yt-desc.is-open { display: block; -webkit-line-clamp: unset; }
+  .yt-desc a { color: #065fd4; }
+  .yt-desc strong { font-weight: 600; }
+  .yt-more { flex: 0 0 auto; width: 36px; height: 36px; margin-top: -4px; border: 0; padding: 0; background: none; border-radius: 50%; color: var(--ink); }
+  .yt-more svg { width: 20px; height: 20px; fill: currentColor; }
+  .yt-more:active { background: var(--chip); }
+
+  /* floating bottom buttons, like the Pinterest app */
+  .dock { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30;
+    display: flex; justify-content: center; gap: 12px; pointer-events: none; }
+  /* each button has the shape of button.png (used as a mask); the shadow follows that shape */
+  .dock a { pointer-events: auto; position: relative; width: 76px; height: 76px; display: grid; place-items: center; isolation: isolate;
+    color: var(--ink); text-decoration: none; background: none; border-radius: 0;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,.16)) drop-shadow(0 1px 2px rgba(0,0,0,.10));
+    font: 800 34px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.03em; transition: transform .15s; }
+  .dock a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
+    -webkit-mask: url("../images/button_mask.png") center / 100% 100% no-repeat; mask: url("../images/button_mask.png") center / 100% 100% no-repeat; }
+  .dock a:active { transform: scale(.93); }
+  .dock svg { width: 34px; height: 34px; }
