@@ -3,6 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&amp;display=swap" media="not all" id="assets-mobile-font">
+  <link rel="stylesheet" href="css/mobile-feed.css" media="not all" id="assets-mobile-styles">
+  <script>
+    if (/Android/i.test(navigator.userAgent)) {
+      document.documentElement.classList.add('is-android');
+      document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover';
+      document.getElementById('assets-mobile-font').media = 'all';
+      document.getElementById('assets-mobile-styles').media = 'all';
+    }
+  </script>
   <title>Assets</title>
 
   
@@ -1027,9 +1037,52 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
 .rig-lightbox.is-small .rig-lb-close { opacity: 0; pointer-events: none; }
 .rig-lightbox .rig-lb-close:hover { background: #d1fe17; color: #0a0a0b; }
 </style>
+<style id="assets-android-look">
+html:not(.is-android) .assets-mobile-nav,
+html.is-android #cv-top-banner,
+html.is-android body > #container { display: none !important; }
+
+html.is-android, html.is-android body {
+  background: #fff !important; color: #0f0f0f;
+  scrollbar-width: auto !important;
+}
+html.is-android::-webkit-scrollbar, html.is-android body::-webkit-scrollbar {
+  display: revert !important; width: revert !important; height: revert !important;
+}
+html.is-android main.animation-grid-page {
+  margin-top: 0 !important; padding-top: 0 !important; background: transparent !important;
+}
+html.is-android main.animation-grid-page > .video-section {
+  background: #fff !important; border-color: #e6e6e6 !important; box-shadow: none !important;
+}
+html.is-android .animation-grid-page .section-title,
+html.is-android .animation-grid-page .section-title span {
+  color: #0f0f0f !important; -webkit-text-fill-color: #0f0f0f !important;
+  background: none !important; text-shadow: none !important; filter: none !important;
+}
+html.is-android .animation-grid-page .section-title::before,
+html.is-android .animation-grid-page .section-title::after { display: none !important; }
+html:not(.is-android) .assets-mobile-feed,
+html.is-android #more-videos-arrow,
+html.is-android #previous-videos-arrow { display: none !important; }
+html.is-android body > .dock {
+  position: fixed !important; top: auto !important; z-index: 9000;
+}
+</style>
 </head>
 
 <body>
+  <header class="top assets-mobile-nav">
+    <a class="brand" href="home2.html" aria-label="AIEX Stuff - home"><img src="favicon/logo.png" alt=""><span>AIEX Stuff</span></a>
+    <nav class="top-icons">
+      <a href="cv/CV-Alexandru-Gonta.pdf" target="_blank" rel="noopener" class="cv-link" aria-label="CV">
+        CV
+      </a>
+      <a href="gallery2.html" aria-label="Inputs">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.6 12.2 3.3 21.6a2.2 2.2 0 0 0 1.9 2.5l15.6 2.2a2.2 2.2 0 0 0 2.4-1.6L7.6 22.5a3 3 0 0 1-2.6-3.3z" fill="currentColor"/><rect x="7.2" y="5.2" width="21.3" height="16.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12.6" cy="10.4" r="2" fill="currentColor"/><path d="M8.6 20.4l5.6-6 3.4 3.4 4.4-5.4 5.4 6.4v1.6z" fill="currentColor"/></svg>
+      </a>
+    </nav>
+  </header>
 
   <div class="cv-top-banner" id="cv-top-banner">
     <div class="cv-banner-center">
@@ -1058,6 +1111,14 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
 
   <main class="video-showcase animation-grid-page">
     <h2 class="section-title section-title--first is-active" id="animation-title"><span>Animation</span></h2>
+    <div class="assets-mobile-feed">
+      <article class="yt-card">
+        <button class="yt-thumb" type="button" data-src="https://stream.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play Animation video">
+          <img src="https://image.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y/thumbnail.jpg?width=1920" alt="" decoding="async">
+          <span class="yt-dur" hidden></span>
+        </button>
+      </article>
+    </div>
     <div class="video-grid feature-stage">
         <article class="video-card">
           <div class="video-card-player">
@@ -1515,6 +1576,12 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
   </main>
 
 
+  <script>
+    if (document.documentElement.classList.contains('is-android')) {
+      document.getElementById('animation-video-1').closest('.video-card').remove();
+      document.querySelector('.assets-mobile-feed').classList.add('feed');
+    }
+  </script>
   <script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
 
 
@@ -2346,5 +2413,11 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
       addEventListener('scroll', () => { if (lifted) { drop(); check(); } }, { passive: true });
     })();
   </script>
+  <nav class="dock assets-mobile-nav" aria-label="Main">
+    <a href="home2.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.8.6 1.2 1.5 1.2 2.5v7.6A3.4 3.4 0 0 1 18.1 22H5.9a3.4 3.4 0 0 1-3.4-3.4V11c0-1 .4-1.9 1.2-2.5Z" fill="currentColor"/><path d="M9.1 15.6c1.7 1.3 4.1 1.3 5.8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></a>
+    <a href="collabs2.html" aria-label="Collabs">C</a>
+    <a href="animation.html" aria-label="Assets" aria-current="page">A</a>
+  </nav>
+  <script src="js/mobile-feed.js"></script>
 </body>
 </html>

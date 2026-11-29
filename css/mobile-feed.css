@@ -17,8 +17,7 @@
   .top-icons a { position: relative; width: 44px; height: 50px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
   .top-icons a:active { background: var(--chip); }
   .top-icons svg { width: 39px; height: 39px; }
-  .top-icons .cv-ico { width: 70px; height: auto; display: block; }
-  .top-icons a:has(.cv-ico) { width: auto; padding: 0 3px 0 0; border-radius: 14px; }
+  .top-icons a.cv-link { width: 64px; border-radius: 14px; font: 800 30px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; text-decoration: none; }
   .top-icons .dot { position: absolute; top: 4px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: #e60023; border: 2px solid #fff; }
 
   /* video list, like the YouTube app */
@@ -56,7 +55,7 @@
   .dock a { pointer-events: auto; position: relative; width: 60px; height: 60px; display: grid; place-items: center; isolation: isolate;
     color: var(--ink); text-decoration: none; background: none; border-radius: 0;
     filter: drop-shadow(0 6px 12px rgba(0,0,0,.16)) drop-shadow(0 1px 2px rgba(0,0,0,.10));
-    font: 500 27px/1 Inter, Arial, sans-serif; letter-spacing: 0; transition: transform .15s; }   /* thin letters, like the line icons in the Pinterest app */
+    font: 800 27px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; transition: transform .15s; }
   .dock a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
     -webkit-mask: url("../images/button_mask.png") center / 100% 100% no-repeat; mask: url("../images/button_mask.png") center / 100% 100% no-repeat; }
   .dock a:active { transform: scale(.93); }

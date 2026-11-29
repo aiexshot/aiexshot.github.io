@@ -987,8 +987,7 @@ html.is-android .inputs-top { box-sizing: border-box; position: sticky; top: 0; 
 .inputs-top .top-icons a { position: relative; width: 44px; height: 50px; display: grid; place-items: center; color: #0f0f0f; border-radius: 50%; }
 .inputs-top .top-icons a:active { background: #f2f2f2; }
 .inputs-top .top-icons svg { width: 39px; height: 39px; }
-.inputs-top .top-icons .cv-ico { width: 70px; height: auto; display: block; }
-.inputs-top .top-icons a:has(.cv-ico) { width: auto; padding: 0 3px 0 0; border-radius: 14px; }
+.inputs-top .top-icons a.cv-link { width: 64px; border-radius: 14px; font: 800 30px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; text-decoration: none; }
 
 html.is-android main.animation-grid-page #animation-title {
   margin: 0 !important; padding: 8px 16px 12px !important;
@@ -1014,7 +1013,7 @@ html.is-android body > nav.m-dock { position: fixed !important; top: auto !impor
   display: flex; justify-content: center; gap: 10px; pointer-events: none; }
 html.is-android .m-dock a { pointer-events: auto; position: relative; width: 60px; height: 60px; display: grid; place-items: center; isolation: isolate;
   color: #0f0f0f; text-decoration: none; filter: drop-shadow(0 6px 12px rgba(0,0,0,.16)) drop-shadow(0 1px 2px rgba(0,0,0,.10));
-  font: 500 27px/1 Inter, Arial, sans-serif; transition: transform .15s; }
+  font: 800 27px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; transition: transform .15s; }
 html.is-android .m-dock a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
   -webkit-mask: url("images/button_mask.png") center / 100% 100% no-repeat; mask: url("images/button_mask.png") center / 100% 100% no-repeat; }
 html.is-android .m-dock a:active { transform: scale(.93); }
@@ -1026,8 +1025,8 @@ html.is-android .m-dock svg { width: 27px; height: 27px; }
   <header class="inputs-top">
     <a class="brand" href="home2.html" aria-label="AIEX Stuff - home"><img src="favicon/logo.png" alt=""><span>AIEX Stuff</span></a>
     <nav class="top-icons">
-      <a href="cv/CV-Alexandru-Gonta.pdf" target="_blank" rel="noopener" aria-label="CV">
-        <img class="cv-ico" src="images/cv_icon_letters.png" alt="">
+      <a href="cv/CV-Alexandru-Gonta.pdf" target="_blank" rel="noopener" class="cv-link" aria-label="CV">
+        CV
       </a>
       <a href="gallery2.html" aria-label="Inputs" aria-current="page">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.6 12.2 3.3 21.6a2.2 2.2 0 0 0 1.9 2.5l15.6 2.2a2.2 2.2 0 0 0 2.4-1.6L7.6 22.5a3 3 0 0 1-2.6-3.3z" fill="currentColor"/><rect x="7.2" y="5.2" width="21.3" height="16.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12.6" cy="10.4" r="2" fill="currentColor"/><path d="M8.6 20.4l5.6-6 3.4 3.4 4.4-5.4 5.4 6.4v1.6z" fill="currentColor"/></svg>
