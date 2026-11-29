@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+<script>if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('is-android');   /* phone look (see #android-look) */</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inputs</title>
 
@@ -958,6 +959,43 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   body > #container > #menu > li > a { animation: none !important; }
 }
 </style>
+<style id="android-look">
+/* Android: white page like the Pinterest app, black "AI pics" title at the top (no animation, no lines), bottom buttons like Home / Collabs */
+html.is-android, html.is-android body { background: #fff !important; color: #0f0f0f; }
+html.is-android body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); overflow-x: clip; }
+html.is-android #cv-top-banner, html.is-android body > #container { display: none !important; }
+html.is-android main.animation-grid-page { padding-top: 0 !important; margin-top: 0 !important; background: transparent !important; }
+html.is-android main.animation-grid-page #animation-title {
+  position: sticky; top: 0; z-index: 20; margin: 0 !important; padding: calc(14px + env(safe-area-inset-top)) 16px 12px !important;
+  background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  justify-content: flex-start; font-size: 34px !important; color: #0f0f0f !important; }
+html.is-android #animation-title::before, html.is-android #animation-title::after { display: none !important; content: none !important; }
+html.is-android #animation-title, html.is-android #animation-title > span, html.is-android #animation-title > span * {
+  animation: none !important; transition: none !important; color: #0f0f0f !important; -webkit-text-fill-color: #0f0f0f !important;
+  background: none !important; text-shadow: none !important; filter: none !important; transform: none !important; opacity: 1 !important; }
+html.is-android #animation-title > span { padding: 0 !important; }
+html.is-android main.gallery-page > #gallery.video-section { background: transparent !important; border: 0 !important; box-shadow: none !important;
+  margin: 0 !important; padding: 4px 8px 0 !important; border-radius: 0 !important; }
+html.is-android main.gallery-page > #gallery.video-section::before, html.is-android main.gallery-page > #gallery.video-section::after { display: none !important; }
+html.is-android #gallery .pin, html.is-android #gallery .pin img, html.is-android #gallery .pin video { border-radius: 16px !important; }
+html.is-android #gallery .pin { background: #f0f0f0 !important; box-shadow: none !important; }
+html.is-android #gallery-grid { padding: 0 !important; margin-top: 2px !important; }
+html.is-android #gallery-grid > * { translate: none !important; }   /* no arched top edge on the phone */
+html.is-android main.gallery-page > #gallery.video-section { padding: 0 6px !important; }
+html.is-android #more-videos-arrow, html.is-android #previous-videos-arrow { display: none !important; }
+html.is-android #gallery .pin::after { border-color: rgba(0,0,0,.08); border-top-color: #0f0f0f; }
+/* bottom buttons (same as the other phone pages) */
+.m-dock { display: none; }
+html.is-android body > nav.m-dock { position: fixed !important; top: auto !important; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 9000;
+  display: flex; justify-content: center; gap: 10px; pointer-events: none; }
+html.is-android .m-dock a { pointer-events: auto; position: relative; width: 60px; height: 60px; display: grid; place-items: center; isolation: isolate;
+  color: #0f0f0f; text-decoration: none; filter: drop-shadow(0 6px 12px rgba(0,0,0,.16)) drop-shadow(0 1px 2px rgba(0,0,0,.10));
+  font: 500 27px/1 Inter, Arial, sans-serif; transition: transform .15s; }
+html.is-android .m-dock a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
+  -webkit-mask: url("images/button_mask.png") center / 100% 100% no-repeat; mask: url("images/button_mask.png") center / 100% 100% no-repeat; }
+html.is-android .m-dock a:active { transform: scale(.93); }
+html.is-android .m-dock svg { width: 27px; height: 27px; }
+</style>
 </head>
 
 <body>
@@ -1615,5 +1653,10 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   <script src="js/play-overlay.js"></script>
   <script src="js/menu-fx.js"></script>
   <script src="js/arc-top.js"></script>
+  <nav class="m-dock" aria-label="Main">
+    <a href="home2.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.8.6 1.2 1.5 1.2 2.5v7.6A3.4 3.4 0 0 1 18.1 22H5.9a3.4 3.4 0 0 1-3.4-3.4V11c0-1 .4-1.9 1.2-2.5Z" fill="currentColor"/><path d="M9.1 15.6c1.7 1.3 4.1 1.3 5.8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></a>
+    <a href="collabs2.html" aria-label="Collabs">C</a>
+    <a href="gallery2.html" aria-current="page" aria-label="Pics" onclick="event.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' });">P</a>
+  </nav>
 </body>
 </html>

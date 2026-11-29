@@ -13,13 +13,13 @@
   .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); min-width: 0; }
   .brand img { width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto; display: block; }
   .brand span { font: 800 clamp(24px, 7.2vw, 30px)/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
-  .top-icons { margin-left: auto; display: flex; align-items: center; gap: 2px; }
-  .top-icons a { position: relative; width: 44px; height: 46px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
+  .top-icons { margin-left: auto; display: flex; align-items: center; gap: 0; margin-right: -6px; }
+  .top-icons a { position: relative; width: 44px; height: 50px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
   .top-icons a:active { background: var(--chip); }
-  .top-icons svg { width: 34px; height: 34px; }
-  .top-icons .cv-ico { width: 60px; height: auto; display: block; }
-  .top-icons a:has(.cv-ico) { width: auto; padding: 0 4px; border-radius: 14px; }
-  .top-icons .dot { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; background: #e60023; border: 2px solid #fff; }
+  .top-icons svg { width: 39px; height: 39px; }
+  .top-icons .cv-ico { width: 70px; height: auto; display: block; }
+  .top-icons a:has(.cv-ico) { width: auto; padding: 0 3px 0 0; border-radius: 14px; }
+  .top-icons .dot { position: absolute; top: 4px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: #e60023; border: 2px solid #fff; }
 
   /* video list, like the YouTube app */
   .feed { display: block; }

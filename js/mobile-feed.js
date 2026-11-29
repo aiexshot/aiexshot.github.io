@@ -89,7 +89,9 @@
 
   const setMuted = (p, m) => { if (typeof p.muted === 'function') p.muted(m); else p.muted = m; };
   const pause = (t) => { if (t && t._player) { try { t._player.pause(); } catch (e) {} } };
-  const claim = (t) => { thumbs.forEach((o) => { if (o !== t) pause(o); }); active = t; if (soundOK && t._player) setMuted(t._player, false); hint(); };
+  // a video paused because it scrolled away from the top shows no PLAY bubble (play-overlay.js skips videos marked "swapping")
+  const quiet = (t, on) => { const v = t && t.querySelector('video'); if (v) { if (on) v.dataset.swapping = '1'; else delete v.dataset.swapping; } };
+  const claim = (t) => { quiet(t, false); thumbs.forEach((o) => { if (o !== t) pause(o); }); active = t; if (soundOK && t._player) setMuted(t._player, false); hint(); };
   const start = (t) => {
     const p = mount(t);
     setMuted(p, !soundOK);
@@ -133,8 +135,9 @@
     queued = false;
     const t = pick();
     if (t === active) return;
-    pause(active); active = t;
-    if (t) start(t); else hint();
+    if (active) { quiet(active, true); pause(active); }
+    active = t;
+    if (t) { quiet(t, false); start(t); } else hint();
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, { passive: true });
