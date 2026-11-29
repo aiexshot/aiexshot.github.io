@@ -1686,13 +1686,12 @@ html.is-android body > .dock {
       if (!document.documentElement.classList.contains('is-android')) return;
       document.getElementById('animation-video-1').closest('.video-card').remove();
       document.getElementById('unreal-video-1').closest('.video-card').remove();
-      [...document.querySelectorAll('#unreal-col .stage-scroll > .video-card')].slice(-4).forEach((card) => card.remove());
+      [...document.querySelectorAll('#unreal-col .stage-scroll > .video-card')].slice(2).forEach((card) => card.remove());
 
-      const previews = new Map();
-      const previewObserver = new IntersectionObserver((entries) => {
-        for (const entry of entries) previews.get(entry.target)(entry.isIntersecting);
-      });
-      let silenceOtherPlayer;
+      const youtubeOrigin = 'https://www.youtube-nocookie.com';
+      const topBar = document.querySelector('.top.assets-mobile-nav');
+      let soundUnlocked = navigator.userActivation?.hasBeenActive === true;
+      let audibleGroup = null;
 
       function setupFeaturedGroup(feed) {
         const hero = feed.querySelector('.yt-thumb');
@@ -1700,24 +1699,43 @@ html.is-android body > .dock {
         let current = { src: hero.dataset.src, poster: hero.querySelector('img').src,
           label: feed.querySelector('.yt-text h2').textContent + ' video' };
         let player;
+        let playback;
+        let frame;
+        let muted = true;
 
-        function silence() {
-          if (current.youtube) playFeatured(true);
-          else if (player) player.muted(true);
-          else hero.querySelector('video').muted = true;
+        function setMuted(value) {
+          muted = value;
+          if (frame) {
+            frame.contentWindow?.postMessage(JSON.stringify({
+              event: 'command', func: muted ? 'mute' : 'unMute', args: []
+            }), youtubeOrigin);
+          } else if (player) {
+            player.muted(muted);
+          } else if (playback) {
+            playback.muted = muted;
+          }
+          if (!muted) playback?.play()?.catch(() => {});
         }
 
-        function playFeatured(muted) {
+        function playFeatured() {
           if (player) {
             player.dispose();
             player = null;
           }
+          playback = null;
+          frame = null;
           hero.replaceChildren();
           if (current.youtube) {
-            const frame = document.createElement('iframe');
-            frame.src = 'https://www.youtube-nocookie.com/embed/' + current.youtube + '?rel=0&autoplay=1&playsinline=1&fs=0&mute=' + Number(muted);
+            frame = document.createElement('iframe');
+            const params = new URLSearchParams({
+              rel: '0', autoplay: '1', playsinline: '1', fs: '0', mute: String(Number(muted)),
+              loop: '1', playlist: current.youtube, enablejsapi: '1'
+            });
+            if (location.origin !== 'null') params.set('origin', location.origin);
+            frame.src = youtubeOrigin + '/embed/' + current.youtube + '?' + params;
             frame.title = current.label;
             frame.allow = 'autoplay; encrypted-media';
+            frame.addEventListener('load', () => setMuted(muted));
             hero.append(frame);
             return;
           }
@@ -1752,7 +1770,7 @@ html.is-android body > .dock {
           } else {
             video.src = current.src;
           }
-          const playback = player || video;
+          playback = player || video;
           playback.play()?.catch(() => {});
         }
 
@@ -1783,7 +1801,6 @@ html.is-android body > .dock {
           box.replaceChildren(button, preview);
 
           let previewPlayer;
-          let previewVisible = false;
           function stopPreview() {
             if (previewPlayer) previewPlayer.dispose();
             previewPlayer = null;
@@ -1822,13 +1839,7 @@ html.is-android body > .dock {
               video.src = url.href;
             }
           }
-          previews.set(box, (visible) => {
-            if (visible === previewVisible) return;
-            previewVisible = visible;
-            if (visible) startPreview();
-            else stopPreview();
-          });
-          previewObserver.observe(box);
+          startPreview();
 
           function updateThumbnail() {
             poster.src = clip.poster;
@@ -1839,17 +1850,54 @@ html.is-android body > .dock {
             stopPreview();
             [current, clip] = [clip, current];
             updateThumbnail();
-            if (silenceOtherPlayer && silenceOtherPlayer !== silence) silenceOtherPlayer();
-            silenceOtherPlayer = silence;
-            playFeatured(false);
-            if (previewVisible) startPreview();
+            playFeatured();
+            startPreview();
             hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         });
-        playFeatured(true);
+        playFeatured();
+        return { hero, setMuted };
       }
 
-      document.querySelectorAll('[data-assets-group]').forEach(setupFeaturedGroup);
+      const groups = [...document.querySelectorAll('[data-assets-group]')].map(setupFeaturedGroup);
+
+      function updateSound() {
+        let visibleGroup = null;
+        let greatestHeight = 0;
+        if (soundUnlocked && !document.hidden) {
+          const viewportTop = topBar.getBoundingClientRect().bottom;
+          for (const group of groups) {
+            const bounds = group.hero.getBoundingClientRect();
+            const visibleHeight = Math.min(bounds.bottom, innerHeight) - Math.max(bounds.top, viewportTop);
+            if (visibleHeight <= greatestHeight) continue;
+            greatestHeight = visibleHeight;
+            visibleGroup = group;
+          }
+        }
+        if (visibleGroup === audibleGroup) return;
+        audibleGroup?.setMuted(true);
+        audibleGroup = visibleGroup;
+        audibleGroup?.setMuted(false);
+      }
+
+      let soundFrame = 0;
+      function queueSoundUpdate() {
+        if (soundFrame) return;
+        soundFrame = requestAnimationFrame(() => {
+          soundFrame = 0;
+          updateSound();
+        });
+      }
+      function unlockSound() {
+        soundUnlocked = true;
+        updateSound();
+      }
+      window.addEventListener('click', unlockSound, { capture: true, once: true });
+      window.addEventListener('keydown', unlockSound, { capture: true, once: true });
+      window.addEventListener('scroll', queueSoundUpdate, { passive: true });
+      window.addEventListener('resize', queueSoundUpdate);
+      document.addEventListener('visibilitychange', updateSound);
+      updateSound();
     })();
   </script>
 
