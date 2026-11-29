@@ -722,6 +722,7 @@ main.animation-grid-page > #gallery.video-section { transition: none; } /* the p
   border-radius: 50%; border: 3px solid rgba(255,255,255,.12); border-top-color: #d1fe17;
   animation: pin-spin .8s linear infinite; pointer-events: none; z-index: 1; transition: opacity .3s; }
 #gallery .pin.is-loaded::after { opacity: 0; animation: none; }
+#gallery .pin.is-loaded.is-buffering::after { opacity: 1; animation: pin-spin .8s linear infinite; } /* loader again while a video is stuck */
 #gallery .pin img, #gallery .pin video { opacity: 0; transition: opacity .35s ease; }
 #gallery .pin.is-loaded img, #gallery .pin.is-loaded video { opacity: 1; }
 @keyframes pin-spin { to { transform: rotate(360deg); } }
@@ -729,7 +730,7 @@ main.animation-grid-page > #gallery.video-section { transition: none; } /* the p
 <style id="no-video-spinner">
 /* Gallery 1: no loading icons - video players keep their poster, Gallery tiles just fade in when ready */
 .video-js .vjs-loading-spinner { display: none !important; }
-#gallery .pin::after { display: none !important; }
+/* Gallery tiles show the circular loader while loading or when a video is stuck (see #pin-loader) */
 </style>
 <style id="stage-two-cols">
 /* Top block: big video + Animation (2 columns, all videos) + Unreal Engine (2 columns, all videos); no arrow strips */
@@ -1010,6 +1011,21 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   body > #container > #menu > li > a.nav-home-link::after,
   body > #container > #menu > li > a { animation: none !important; }
 }
+</style>
+<style id="rig-lightbox">
+/* Rig: pressing play enlarges the video (3x the card) while the cursor is on it; off it, it shrinks back onto its card and keeps playing */
+body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !important; margin: 0 !important; z-index: 2147483647 !important;
+  background: transparent; pointer-events: none; }
+.rig-lightbox .rig-lb-box { position: absolute; border-radius: 12px; overflow: hidden; background: #000; pointer-events: auto;
+  box-shadow: 0 18px 44px rgba(0,0,0,.7), 0 0 0 1px rgba(209,254,23,.45); }
+.rig-lightbox.is-anim .rig-lb-box { transition: left .3s cubic-bezier(.34,1.3,.5,1), top .3s cubic-bezier(.34,1.3,.5,1), width .3s cubic-bezier(.34,1.3,.5,1), height .3s cubic-bezier(.34,1.3,.5,1), border-radius .3s; }
+.rig-lightbox.is-small .rig-lb-box { box-shadow: 0 0 0 1px rgba(209,254,23,.3); border-radius: 10px; }
+.rig-lightbox iframe { width: 100%; height: 100%; border: 0; display: block; }
+.rig-lightbox .rig-lb-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%; padding: 0; z-index: 2;
+  background: rgba(10,10,11,.85); color: #fff; font: 700 14px/28px Inter, Arial, sans-serif; text-align: center; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(209,254,23,.45); transition: opacity .2s; }
+.rig-lightbox.is-small .rig-lb-close { opacity: 0; pointer-events: none; }
+.rig-lightbox .rig-lb-close:hover { background: #d1fe17; color: #0a0a0b; }
 </style>
 </head>
 
@@ -2229,5 +2245,106 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   <script src="js/play-overlay.js"></script>
   <script src="js/menu-fx.js"></script>
   <script src="js/arc-top.js"></script>
+  <script>
+    // Rig: play opens the video big in a lightbox (click outside, the X or Esc closes it)
+    (() => {
+      const grid = document.getElementById('rig-grid');
+      if (!grid) return;
+      grid.addEventListener('click', (e) => {
+        const facade = e.target.closest('.yt-facade');
+        const box = facade && facade.closest('.yt-player[data-yt]');
+        if (!box || !grid.contains(box)) return;
+        e.preventDefault(); e.stopPropagation();          // replaces the small in-place player
+        const id = box.dataset.yt;
+        if (location.protocol === 'file:') { window.open('https://www.youtube.com/watch?v=' + id, '_blank', 'noopener'); return; }
+        const SCALE = 3, PAD = 12;
+        if (window._rigLb) window._rigLb.close();
+        const lb = document.createElement('div');
+        lb.className = 'rig-lightbox';
+        lb.innerHTML = '<div class="rig-lb-box"><button class="rig-lb-close" type="button" aria-label="Close video">&#10005;</button></div>';
+        const bx = lb.firstChild;
+        let big = true, alive = true, animT = 0;
+        // place the video: big = 3x the card around its centre (kept on screen), small = exactly over the card
+        const place = () => {
+          if (!alive) return;
+          const pr = box.getBoundingClientRect();
+          let x, y, w, h;
+          if (big) {
+            w = Math.min(pr.width * SCALE, innerWidth - PAD * 2, (innerHeight - 100 - PAD) * 16 / 9); h = w * 9 / 16;
+            x = pr.left + pr.width / 2 - w / 2; y = pr.top + pr.height / 2 - h / 2;
+            x = Math.max(PAD, Math.min(x, innerWidth - PAD - w)); y = Math.max(90, Math.min(y, innerHeight - PAD - h));
+          } else { x = pr.left; y = pr.top; w = pr.width; h = pr.height > 20 ? pr.height : pr.width * 9 / 16; }
+          bx.style.left = x + 'px'; bx.style.top = y + 'px'; bx.style.width = w + 'px'; bx.style.height = h + 'px';
+          requestAnimationFrame(place);
+        };
+        const setBig = (v) => {
+          if (big === v) return; big = v;
+          lb.classList.add('is-anim'); lb.classList.toggle('is-small', !v);
+          clearTimeout(animT); animT = setTimeout(() => lb.classList.remove('is-anim'), 320);
+        };
+        // opens from the card size and grows
+        big = false; lb.classList.add('is-small');
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1';
+        f.title = 'YouTube video';
+        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.allowFullscreen = true;
+        bx.appendChild(f);
+        const close = () => { alive = false; lb.remove(); document.removeEventListener('keydown', onKey); if (window._rigLb === api) window._rigLb = null; };
+        const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+        const api = { close };
+        window._rigLb = api;
+        bx.addEventListener('mouseenter', () => setBig(true));
+        bx.addEventListener('mouseleave', () => setBig(false));
+        lb.querySelector('.rig-lb-close').addEventListener('click', (ev) => { ev.stopPropagation(); close(); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(lb);
+        place();
+        requestAnimationFrame(() => requestAnimationFrame(() => setBig(true)));
+      }, true);
+    })();
+  </script>
+  <script>
+    // Real-Time arrows stay above the enlarged (zoomed) videos: while a zoom layer is open they are lifted to a fixed top layer
+    (() => {
+      const arrows = [...document.querySelectorAll('#unreal-col .side-arrow')];
+      if (!arrows.length) return;
+      let lifted = false;
+      // a parent with a transform traps z-index, so the arrows are moved into a top layer on <body> while lifted
+      const layer = document.createElement('div');
+      layer.className = 'animation-grid-page rt-arrow-layer';
+      layer.style.cssText = 'position:fixed!important;left:0!important;top:0!important;width:0!important;height:0!important;margin:0!important;padding:0!important;display:block!important;overflow:visible!important;z-index:9600!important;';
+      const lift = () => {
+        if (!layer.isConnected) document.body.appendChild(layer);
+        arrows.forEach((a) => {
+          if (a._lift) return;
+          const r = a.getBoundingClientRect();
+          a._lift = { style: a.getAttribute('style'), parent: a.parentNode, next: a.nextSibling };
+          layer.appendChild(a);
+          a.style.setProperty('position', 'fixed', 'important');
+          a.style.setProperty('z-index', '9600', 'important');
+          a.style.setProperty('bottom', 'auto', 'important');
+          a.style.setProperty('transform', 'rotate(90deg)', 'important');
+          a.style.setProperty('left', r.left + 'px', 'important');
+          a.style.setProperty('top', r.top + 'px', 'important');
+          const g = a.getBoundingClientRect();   // an ancestor transform can make position:fixed page-relative
+          if (Math.abs(g.left - r.left) > 1 || Math.abs(g.top - r.top) > 1) {
+            a.style.setProperty('left', (2 * r.left - g.left) + 'px', 'important');
+            a.style.setProperty('top', (2 * r.top - g.top) + 'px', 'important');
+          }
+        });
+        lifted = true;
+      };
+      const drop = () => {
+        arrows.forEach((a) => { if (!a._lift) return; if (a._lift.style == null) a.removeAttribute('style'); else a.setAttribute('style', a._lift.style); a._lift.parent.insertBefore(a, a._lift.next); a._lift = null; });
+        layer.remove();
+        lifted = false;
+      };
+      const check = () => { const z = document.querySelector('body > .stage-zoom'); if (z && !lifted) lift(); else if (!z && lifted) drop(); };
+      new MutationObserver(check).observe(document.body, { childList: true });
+      addEventListener('scroll', () => { if (lifted) { drop(); check(); } }, { passive: true });
+    })();
+  </script>
 </body>
 </html>

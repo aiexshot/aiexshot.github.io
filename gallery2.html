@@ -710,6 +710,7 @@ main.gallery-page #gallery .pin-grid { columns: 6 !important; }
   border-radius: 50%; border: 3px solid rgba(255,255,255,.12); border-top-color: #d1fe17;
   animation: pin-spin .8s linear infinite; pointer-events: none; z-index: 1; transition: opacity .3s; }
 #gallery .pin.is-loaded::after { opacity: 0; animation: none; }
+#gallery .pin.is-loaded.is-buffering::after { opacity: 1; animation: pin-spin .8s linear infinite; } /* loader again while a video is stuck */
 #gallery .pin img, #gallery .pin video { opacity: 0; transition: opacity .35s ease; }
 #gallery .pin.is-loaded img, #gallery .pin.is-loaded video { opacity: 1; }
 @keyframes pin-spin { to { transform: rotate(360deg); } }
@@ -717,7 +718,7 @@ main.gallery-page #gallery .pin-grid { columns: 6 !important; }
 <style id="gallery2-like-gallery1">
 /* Gallery 2: same tile size as the Gallery 1 panel (~200px); the column count follows the page width */
 main.gallery-page #gallery .pin-grid { columns: 190px auto !important; column-gap: 5px !important; }
-#gallery .pin::after { display: none !important; }   /* no loading circle, like Gallery 1 */
+/* Gallery tiles show the circular loader while loading or when a video is stuck (see #pin-loader) */   /* no loading circle, like Gallery 1 */
 </style>
 <style id="gallery2-masonry">
 main.gallery-page #gallery .pin-grid.js-masonry { columns: auto !important; display: block !important; position: relative; }

@@ -92,13 +92,20 @@
   }
 
   function show(v) {
+    // Gallery tiles: no PLAY button - a circular loader shows while the video loads or is stuck, and it retries by itself
+    const pin = v.closest('#gallery .pin');
+    if (pin) {
+      pin.classList.add('is-buffering');
+      if (v.paused) { v.muted = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      return;
+    }
     const b = overlayFor(v); if (!b) return;
     // shrink the label on small players so it always fits inside
     const host = b.parentElement, w = b.offsetWidth || 130;
     b.style.setProperty('--s', Math.min(1, (host.clientWidth * 0.8) / w, (host.clientHeight * 0.6) / (b.offsetHeight || 130)).toFixed(3));
     b.classList.add('is-visible');
   }
-  function hide(v) { const b = overlays.get(v); if (b) b.classList.remove('is-visible'); stoppedTicks.set(v, 0); }
+  function hide(v) { const b = overlays.get(v); if (b) b.classList.remove('is-visible'); const pin = v.closest('#gallery .pin'); if (pin) pin.classList.remove('is-buffering'); stoppedTicks.set(v, 0); }
 
   function onScreen(v) {
     const r = v.getBoundingClientRect();
