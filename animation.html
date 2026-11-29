@@ -156,7 +156,7 @@ body > #container > #menu li ul {
 </style>
 
 <style>
-.video-showcase .video-js .vjs-control-bar {
+.video-showcase .video-js:not(.assets-mobile-feed .video-js) .vjs-control-bar {
   bottom: 0;
   left: 0;
   width: 100%;
@@ -166,29 +166,29 @@ body > #container > #menu li ul {
   box-sizing: border-box;
   background: rgba(0, 0, 0, 0.4);
 }
-.video-showcase .video-js .vjs-control-bar {
+.video-showcase .video-js:not(.assets-mobile-feed .video-js) .vjs-control-bar {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
   transition: none !important;
 }
-.video-showcase .video-js.timeline-hover .vjs-control-bar {
+.video-showcase .video-js:not(.assets-mobile-feed .video-js).timeline-hover .vjs-control-bar {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
 }
-.video-showcase .video-js .vjs-progress-control {
+.video-showcase .video-js:not(.assets-mobile-feed .video-js) .vjs-progress-control {
   flex: 1 1 auto;
   min-width: 0;
 }
-.video-showcase .video-js .vjs-progress-holder {
+.video-showcase .video-js:not(.assets-mobile-feed .video-js) .vjs-progress-holder {
   height: 4px;
   margin: 0;
 }
-.video-showcase .video-js .vjs-time-tooltip,
-.video-showcase .video-js .vjs-mouse-display,
-.video-showcase .video-js .vjs-play-progress::before {
+.video-showcase .video-js:not(.assets-mobile-feed .video-js) .vjs-time-tooltip,
+.video-showcase .video-js:not(.assets-mobile-feed .video-js) .vjs-mouse-display,
+.video-showcase .video-js:not(.assets-mobile-feed .video-js) .vjs-play-progress::before {
   display: none;
 }
 </style>
@@ -1069,21 +1069,14 @@ html.is-android .animation-grid-page .section-title span {
 }
 html.is-android .animation-grid-page .section-title::before,
 html.is-android .animation-grid-page .section-title::after { display: none !important; }
-html:not(.is-android) .assets-mobile-feed,
 html.is-android #more-videos-arrow,
 html.is-android #previous-videos-arrow { display: none !important; }
-html.is-android .feature-stage > [data-assets-group="unreal-col"] { grid-column: 1 / -1; margin-top: 24px; }
-html.is-android .assets-mobile-feed .yt-meta { padding-inline: 12px; }
 html:not(.is-android) .assets-section-meta,
 html.is-android #animation-title, html.is-android #gallery-title, html.is-android #rig-title { display: none !important; }
 html.is-android .video-section > .assets-section-meta { padding: 0 12px 12px; }
-html.is-android .assets-mobile-feed .yt-thumb { scroll-margin-top: 0; cursor: default; }
 html.is-android .animation-grid-page .video-card:hover .video-card-player,
 html.is-android #gallery .pin:hover { transform: none !important; }
 html.is-android body > .pin-zoom { position: fixed !important; pointer-events: auto; z-index: 9999; }
-html.is-android .assets-mobile-feed .vjs-fullscreen-control,
-html.is-android .assets-mobile-feed video::-webkit-media-controls-fullscreen-button { display: none !important; }
-html.is-android .assets-mobile-feed iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
 html.is-android main.animation-grid-page > #gallery.video-section,
 html.is-android main.animation-grid-page > #rig.video-section {
   float: none; width: auto !important; margin: 24px 0 0 !important; padding: 0 !important;
@@ -1095,44 +1088,7 @@ html.is-android #rig > .assets-section-meta { padding-bottom: 8px; }
 html.is-android #rig-grid { margin-bottom: 0 !important; }
 html.is-android #rig-grid > .video-card { translate: none !important; }
 html.is-android #gallery .pin-grid { column-count: 2; column-width: auto; margin-bottom: 0 !important; }
-html.is-android #gallery .pin-grid > *, html.is-android .feature-stage .video-card { translate: none !important; }
-html.is-android .animation-grid-page .feature-stage {
-  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 0 !important; width: 100% !important; max-width: none !important;
-  margin: 0 !important; padding: 0 !important;
-}
-html.is-android .feature-stage .stage-col,
-html.is-android .feature-stage .stage-scroll { display: contents !important; }
-html.is-android .feature-stage .stage-label,
-html.is-android .feature-stage .side-arrow { display: none !important; }
-html.is-android .feature-stage .video-card { margin: 0 !important; padding: 0 !important; }
-html.is-android .feature-stage .video-card-player {
-  width: 100%; height: auto !important; aspect-ratio: 1 !important; margin: 0 !important;
-  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
-}
-.assets-clip-button {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  padding: 0; border: 0; background: #111; cursor: pointer;
-}
-.assets-clip-button img {
-  display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12);
-}
-.assets-clip-button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-.assets-clip-preview {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-}
-.assets-clip-preview video, .assets-clip-preview iframe {
-  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
-  object-fit: cover; transform: scale(1.12);
-}
-.assets-clip-preview iframe {
-  inset: 50% auto auto 50%; width: 200%; height: 112%;
-  transform: translate(-50%, -50%);
-}
-html.is-android .assets-mobile-feed .play-overlay,
-.assets-clip-preview .play-overlay { display: none !important; }
-.assets-clip-button:focus-visible { z-index: 1; background: transparent; }
-.assets-clip-button:focus-visible img { visibility: hidden; }
+html.is-android #gallery .pin-grid > * { translate: none !important; }
 html.is-android body > .dock-labels { z-index: 9001; }
 html.is-android body > .dock {
   position: fixed !important; top: auto !important; z-index: 9000;
@@ -1180,21 +1136,6 @@ html.is-android body > .dock {
 
   <main class="video-showcase animation-grid-page">
     <h2 class="section-title section-title--first is-active" id="animation-title"><span>Animation</span></h2>
-    <div class="assets-mobile-feed" data-assets-group="anim-col">
-      <article class="yt-card">
-        <div class="yt-thumb" data-src="https://stream.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play Animation video">
-          <img src="https://image.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y/thumbnail.jpg?width=1920" alt="" decoding="async">
-        </div>
-        <div class="yt-meta">
-          <img class="yt-avatar" src="favicon/logo.png" alt="">
-          <div class="yt-text">
-            <h2>Animation</h2>
-            <div class="yt-sub">AIEX Stuff</div>
-            <div class="yt-desc">Select below to maximize</div>
-          </div>
-        </div>
-      </article>
-    </div>
     <div class="video-grid feature-stage">
         <article class="video-card">
           <div class="video-card-player">
@@ -1238,21 +1179,6 @@ html.is-android body > .dock {
         </div>
         <button class="side-arrow side-arrow-down" type="button" aria-label="Next Animation videos">&#10095;</button>
       </div>
-    <div class="assets-mobile-feed" data-assets-group="unreal-col">
-      <article class="yt-card">
-        <div class="yt-thumb" data-src="https://stream.mux.com/MwNa01uty5cs6y2iNS4ZmJ0102MR2qYocOYOloVEVKCsHY.m3u8?min_resolution=1080p&amp;max_resolution=1080p" aria-label="Play Real-Time video">
-          <img src="https://image.mux.com/MwNa01uty5cs6y2iNS4ZmJ0102MR2qYocOYOloVEVKCsHY/thumbnail.jpg?width=1920" alt="" decoding="async">
-        </div>
-        <div class="yt-meta">
-          <img class="yt-avatar" src="favicon/logo.png" alt="">
-          <div class="yt-text">
-            <h2>Real-Time</h2>
-            <div class="yt-sub">AIEX Stuff</div>
-            <div class="yt-desc">Select below to maximize</div>
-          </div>
-        </div>
-      </article>
-    </div>
       <div class="stage-col" id="unreal-col">
         <span class="stage-label">Real-Time</span>
         <button class="side-arrow side-arrow-up" type="button" aria-label="Previous Real-Time videos">&#10094;</button>
@@ -1686,226 +1612,47 @@ html.is-android body > .dock {
   <script>
     (() => {
       if (!document.documentElement.classList.contains('is-android')) return;
-      document.getElementById('animation-video-1').closest('.video-card').remove();
-      document.getElementById('unreal-video-1').closest('.video-card').remove();
-      [...document.querySelectorAll('#unreal-col .stage-scroll > .video-card')].slice(2).forEach((card) => card.remove());
+      const stage = document.querySelector('.feature-stage');
+      const feed = document.createElement('div');
+      feed.className = 'feed assets-mobile-feed';
+      const groups = [
+        ['Animation', [...stage.querySelectorAll('#animation-video-1, #anim-col video')]],
+        ['Realtime Animation', [...stage.querySelectorAll('#unreal-col video')].slice(0, 3)]
+      ];
 
-      const youtubeOrigin = 'https://www.youtube-nocookie.com';
-      const topBar = document.querySelector('.top.assets-mobile-nav');
-      let soundUnlocked = navigator.userActivation?.hasBeenActive === true;
-      let audibleGroup = null;
+      for (const [description, videos] of groups) {
+        for (const video of videos) {
+          const source = video.querySelector('source[data-src]');
+          if (!source) continue;
+          const url = new URL(source.dataset.src);
+          url.searchParams.set('min_resolution', '480p');
+          url.searchParams.set('max_resolution', '480p');
 
-      function setupFeaturedGroup(feed) {
-        const hero = feed.querySelector('.yt-thumb');
-        const stage = document.getElementById(feed.dataset.assetsGroup);
-        let current = { src: hero.dataset.src, poster: hero.querySelector('img').src,
-          label: feed.querySelector('.yt-text h2').textContent + ' video' };
-        let player;
-        let playback;
-        let frame;
-        let muted = true;
-
-        function setMuted(value) {
-          muted = value;
-          if (frame) {
-            frame.contentWindow?.postMessage(JSON.stringify({
-              event: 'command', func: muted ? 'mute' : 'unMute', args: []
-            }), youtubeOrigin);
-          } else if (player) {
-            player.muted(muted);
-          } else if (playback) {
-            playback.muted = muted;
-          }
-          if (!muted) playback?.play()?.catch(() => {});
+          const card = document.createElement('article');
+          card.className = 'yt-card';
+          card.innerHTML = `
+            <button class="yt-thumb" type="button">
+              <img alt="" decoding="async">
+              <span class="yt-dur" hidden></span>
+            </button>
+            <div class="yt-meta">
+              <img class="yt-avatar" src="favicon/logo.png" alt="">
+              <div class="yt-text">
+                <div class="yt-sub">AIEX Stuff</div>
+                <div class="yt-desc"></div>
+              </div>
+            </div>`;
+          const thumb = card.querySelector('.yt-thumb');
+          thumb.dataset.src = url.href;
+          thumb.setAttribute('aria-label', 'Play ' + description);
+          const poster = thumb.querySelector('img');
+          poster.src = video.poster;
+          poster.loading = feed.childElementCount ? 'lazy' : 'eager';
+          card.querySelector('.yt-desc').textContent = description;
+          feed.append(card);
         }
-
-        function playFeatured(resolution = '480p') {
-          if (player) {
-            player.dispose();
-            player = null;
-          }
-          playback = null;
-          frame = null;
-          hero.replaceChildren();
-          if (current.youtube) {
-            frame = document.createElement('iframe');
-            const params = new URLSearchParams({
-              rel: '0', autoplay: '1', playsinline: '1', controls: '0', fs: '0', mute: String(Number(muted)),
-              loop: '1', playlist: current.youtube, enablejsapi: '1'
-            });
-            if (location.origin !== 'null') params.set('origin', location.origin);
-            frame.src = youtubeOrigin + '/embed/' + current.youtube + '?' + params;
-            frame.title = current.label;
-            frame.allow = 'autoplay; encrypted-media';
-            frame.tabIndex = -1;
-            frame.addEventListener('load', () => setMuted(muted));
-            hero.append(frame);
-            return;
-          }
-
-          const url = new URL(current.src);
-          if (resolution) {
-            url.searchParams.set('min_resolution', resolution);
-            url.searchParams.set('max_resolution', resolution);
-          }
-          const sourceUrl = url.href;
-          const video = document.createElement('video');
-          video.className = 'video-js vjs-big-play-centered';
-          video.loop = true;
-          video.playsInline = true;
-          video.setAttribute('controlslist', 'nofullscreen');
-          video.defaultMuted = muted;
-          video.muted = muted;
-          video.autoplay = true;
-          video.dataset.swapping = '1';
-          video.poster = current.poster;
-          video.setAttribute('aria-label', current.label);
-          hero.append(video);
-          if (window.videojs) {
-            player = videojs(video, { controls: false, bigPlayButton: false, loop: true, fill: true, muted, autoplay: true, userActions: { click: false, doubleClick: false, hotkeys: false }, html5: { vhs: { overrideNative: true } } });
-            const featuredPlayer = player;
-            if (/[?&]min_resolution=/.test(sourceUrl)) {
-              featuredPlayer.one('error', () => {
-                if (player !== featuredPlayer) return;
-                const url = new URL(sourceUrl);
-                url.searchParams.delete('min_resolution');
-                featuredPlayer.error(null);
-                featuredPlayer.src({ src: url.href, type: 'application/x-mpegURL' });
-                featuredPlayer.play()?.catch(() => {});
-              });
-            }
-            featuredPlayer.src({ src: sourceUrl, type: 'application/x-mpegURL' });
-          } else {
-            video.src = sourceUrl;
-          }
-          playback = player || video;
-          playback.play()?.catch(() => {});
-        }
-
-        stage.querySelectorAll('.video-card-player').forEach((box) => {
-          const source = box.querySelector('source[data-src]');
-          const youtube = box.dataset.yt;
-          if (!source && !youtube) return;
-          const facade = box.querySelector('.yt-facade');
-          let clip = {
-            src: source?.dataset.src,
-            youtube,
-            poster: box.querySelector('video')?.poster || facade?.querySelector('img')?.src,
-            label: facade?.getAttribute('aria-label')?.replace(/^Play /, '') || 'Animation video'
-          };
-
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'assets-clip-button';
-          const poster = document.createElement('img');
-          poster.alt = '';
-          poster.loading = 'lazy';
-          button.append(poster);
-          box.classList.remove('yt-player');
-          box.removeAttribute('data-yt');
-          const preview = document.createElement('div');
-          preview.className = 'assets-clip-preview';
-          preview.setAttribute('aria-hidden', 'true');
-          box.replaceChildren(button, preview);
-
-          let previewPlayer;
-          function stopPreview() {
-            if (previewPlayer) previewPlayer.dispose();
-            previewPlayer = null;
-            preview.replaceChildren();
-          }
-
-          function startPreview() {
-            if (clip.youtube) {
-              const frame = document.createElement('iframe');
-              frame.src = 'https://www.youtube-nocookie.com/embed/' + clip.youtube
-                + '?autoplay=1&mute=1&playsinline=1&controls=0&fs=0&loop=1&playlist=' + clip.youtube;
-              frame.title = clip.label;
-              frame.allow = 'autoplay; encrypted-media';
-              frame.tabIndex = -1;
-              preview.append(frame);
-              return;
-            }
-
-            const video = document.createElement('video');
-            video.className = 'video-js';
-            video.muted = video.defaultMuted = true;
-            video.autoplay = video.loop = video.playsInline = true;
-            video.poster = clip.poster;
-            video.dataset.swapping = '1';
-            preview.append(video);
-            const url = new URL(clip.src);
-            url.searchParams.set('min_resolution', '360p');
-            url.searchParams.set('max_resolution', '360p');
-            if (window.videojs) {
-              previewPlayer = videojs(video, {
-                controls: false, muted: true, autoplay: 'muted', loop: true, fill: true,
-                html5: { vhs: { overrideNative: true } }
-              });
-              previewPlayer.src({ src: url.href, type: 'application/x-mpegURL' });
-            } else {
-              video.src = url.href;
-            }
-          }
-          startPreview();
-
-          function updateThumbnail() {
-            poster.src = clip.poster;
-            button.setAttribute('aria-label', 'Play ' + clip.label);
-          }
-          updateThumbnail();
-          button.addEventListener('click', () => {
-            stopPreview();
-            [current, clip] = [clip, current];
-            updateThumbnail();
-            playFeatured();
-            startPreview();
-            hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        });
-        playFeatured();
-        return { hero, setMuted };
       }
-
-      const groups = [...document.querySelectorAll('[data-assets-group]')].map(setupFeaturedGroup);
-
-      function updateSound() {
-        let visibleGroup = null;
-        let greatestHeight = 0;
-        if (soundUnlocked && !document.hidden) {
-          const viewportTop = topBar.getBoundingClientRect().bottom;
-          for (const group of groups) {
-            const bounds = group.hero.getBoundingClientRect();
-            const visibleHeight = Math.min(bounds.bottom, innerHeight) - Math.max(bounds.top, viewportTop);
-            if (visibleHeight <= greatestHeight) continue;
-            greatestHeight = visibleHeight;
-            visibleGroup = group;
-          }
-        }
-        if (visibleGroup === audibleGroup) return;
-        audibleGroup?.setMuted(true);
-        audibleGroup = visibleGroup;
-        audibleGroup?.setMuted(false);
-      }
-
-      let soundFrame = 0;
-      function queueSoundUpdate() {
-        if (soundFrame) return;
-        soundFrame = requestAnimationFrame(() => {
-          soundFrame = 0;
-          updateSound();
-        });
-      }
-      function unlockSound() {
-        soundUnlocked = true;
-        updateSound();
-      }
-      window.addEventListener('click', unlockSound, { capture: true, once: true });
-      window.addEventListener('keydown', unlockSound, { capture: true, once: true });
-      window.addEventListener('scroll', queueSoundUpdate, { passive: true });
-      window.addEventListener('resize', queueSoundUpdate);
-      document.addEventListener('visibilitychange', updateSound);
-      updateSound();
+      stage.replaceWith(feed);
     })();
   </script>
 
@@ -2756,8 +2503,9 @@ html.is-android body > .dock {
   <nav class="dock assets-mobile-nav" aria-label="Main">
     <a href="home2.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.8.6 1.2 1.5 1.2 2.5v7.6A3.4 3.4 0 0 1 18.1 22H5.9a3.4 3.4 0 0 1-3.4-3.4V11c0-1 .4-1.9 1.2-2.5Z" fill="currentColor"/><path d="M9.1 15.6c1.7 1.3 4.1 1.3 5.8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></a>
     <a href="collabs2.html" aria-label="Collabs"><img class="dock-collabs-icon" src="phone/images/hand_shake.jpg" alt=""></a>
-    <a href="animation.html" aria-label="Assets" aria-current="page" onclick="event.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' });"><img class="dock-assets-icon" src="phone/images/cgi.jpg" alt=""></a>
+    <a href="animation.html" aria-label="Assets" aria-current="page"><img class="dock-assets-icon" src="phone/images/cgi.jpg" alt=""></a>
   </nav>
   <div class="dock-labels assets-mobile-nav" aria-hidden="true"><span>COLLABS</span><span>ASSETS</span></div>
+  <script src="js/mobile-feed.js"></script>
 </body>
 </html>
