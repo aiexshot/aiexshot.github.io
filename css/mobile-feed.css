@@ -4,7 +4,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: #fff; color: var(--ink); font-family: Inter, Roboto, Arial, sans-serif;
     max-width: 100%; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
-  body { touch-action: pan-y; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }   /* vertical scrolling only */
+  body { touch-action: pan-y; padding-bottom: calc(90px + env(safe-area-inset-bottom)); }   /* vertical scrolling only */
 
   /* top bar, like the Pinterest app */
   .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
@@ -12,12 +12,12 @@
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); min-width: 0; }
   .brand img { width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto; display: block; }
-  .brand span { font: 800 30px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
-  .top-icons { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-  .top-icons a { position: relative; width: 46px; height: 46px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
+  .brand span { font: 800 clamp(24px, 7.2vw, 30px)/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
+  .top-icons { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+  .top-icons a { position: relative; width: 44px; height: 46px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
   .top-icons a:active { background: var(--chip); }
   .top-icons svg { width: 34px; height: 34px; }
-  .top-icons .cv-ico { width: 64px; height: auto; display: block; }
+  .top-icons .cv-ico { width: 60px; height: auto; display: block; }
   .top-icons a:has(.cv-ico) { width: auto; padding: 0 4px; border-radius: 14px; }
   .top-icons .dot { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; background: #e60023; border: 2px solid #fff; }
 
@@ -50,14 +50,14 @@
   .yt-more:active { background: var(--chip); }
 
   /* floating bottom buttons, like the Pinterest app */
-  .dock { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30;
-    display: flex; justify-content: center; gap: 12px; pointer-events: none; }
+  .dock { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 30;
+    display: flex; justify-content: center; gap: 10px; pointer-events: none; }
   /* each button has the shape of button.png (used as a mask); the shadow follows that shape */
-  .dock a { pointer-events: auto; position: relative; width: 76px; height: 76px; display: grid; place-items: center; isolation: isolate;
+  .dock a { pointer-events: auto; position: relative; width: 60px; height: 60px; display: grid; place-items: center; isolation: isolate;
     color: var(--ink); text-decoration: none; background: none; border-radius: 0;
     filter: drop-shadow(0 6px 12px rgba(0,0,0,.16)) drop-shadow(0 1px 2px rgba(0,0,0,.10));
-    font: 800 34px/1 "Plus Jakarta Sans", Inter, Arial, sans-serif; letter-spacing: -.03em; transition: transform .15s; }
+    font: 500 27px/1 Inter, Arial, sans-serif; letter-spacing: 0; transition: transform .15s; }   /* thin letters, like the line icons in the Pinterest app */
   .dock a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
     -webkit-mask: url("../images/button_mask.png") center / 100% 100% no-repeat; mask: url("../images/button_mask.png") center / 100% 100% no-repeat; }
   .dock a:active { transform: scale(.93); }
-  .dock svg { width: 34px; height: 34px; }
+  .dock svg { width: 27px; height: 27px; }
