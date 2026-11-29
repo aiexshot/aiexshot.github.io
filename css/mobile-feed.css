@@ -60,3 +60,4 @@
     -webkit-mask: url("../images/button_mask.png") center / 100% 100% no-repeat; mask: url("../images/button_mask.png") center / 100% 100% no-repeat; }
   .dock a:active { transform: scale(.93); }
   .dock svg { width: 27px; height: 27px; }
+.dock-assets-icon { display: block; width: 42px; height: 42px; clip-path: circle(37% at 50.6% 51.8%); }
