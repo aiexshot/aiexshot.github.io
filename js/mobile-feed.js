@@ -123,6 +123,10 @@
     const vis = thumbs.map((t) => [t, t.getBoundingClientRect()]).filter(([, r]) => r.bottom > topBar + 20 && r.top < innerHeight - 20);
     if (!vis.length) return null;
     const [first, fr] = vis[0];
+    if (feed.hasAttribute('data-sequential-playback')) {
+      const hasScrolledPastThreshold = fr.top < topBar - fr.height * 0.35;
+      return (hasScrolledPastThreshold && vis[1]?.[0]) || first;
+    }
     const limit = first === thumbs[0] ? 0.35 : 0.08;
     if (fr.top >= topBar - fr.height * limit) return first;
     const mid = (topBar + innerHeight) / 2;
