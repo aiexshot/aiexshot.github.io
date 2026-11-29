@@ -1718,7 +1718,7 @@ html.is-android body > .dock {
           if (!muted) playback?.play()?.catch(() => {});
         }
 
-        function playFeatured(resolution) {
+        function playFeatured(resolution = '480p') {
           if (player) {
             player.dispose();
             player = null;
@@ -1856,7 +1856,7 @@ html.is-android body > .dock {
             stopPreview();
             [current, clip] = [clip, current];
             updateThumbnail();
-            playFeatured('540p');
+            playFeatured();
             startPreview();
             hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
