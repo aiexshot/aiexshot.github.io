@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gallery 2</title>
+  <title>Inputs</title>
 
   
 
@@ -724,6 +724,237 @@ main.gallery-page #gallery .pin-grid.js-masonry { columns: auto !important; disp
 main.gallery-page #gallery .pin-grid.js-masonry .pin { position: absolute !important; margin: 0 !important; width: var(--tw, 200px); }
 </style>
 <style id="up-arrow-below-bar">#previous-videos-arrow { top: 58px !important; }</style>
+<style>
+/* Menu: house icon instead of the "Home" label, twice the text height */
+body > #container > #menu > li > a.nav-home-link { display: inline-flex !important; align-items: center; justify-content: center; }
+body > #container > #menu > li > a.nav-home-link .nav-home { height: 2.7em; width: 2.7em; display: block; position: relative; left: 0; }
+/* Items sit close to the house; hovering the house pushes them apart, leaving pulls them back */
+body > #container > #menu > li > a.nav-home-link { padding-left: 4px !important; padding-right: 4px !important; }
+body > #container > #menu > li { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+body > #container > #menu > li:has(~ li > a.nav-home-link) { transform: translateX(11px); }
+body > #container > #menu > li:has(> a.nav-home-link) ~ li { transform: translateX(-10px); }
+body > #container > #menu:has(a.nav-home-link:hover) > li:has(~ li > a.nav-home-link) { transform: translateX(-13px); }
+body > #container > #menu:has(a.nav-home-link:hover) > li:has(> a.nav-home-link) ~ li { transform: translateX(14px); }
+@media (prefers-reduced-motion: reduce) { body > #container > #menu > li { transition: none; } }
+/* Home icon: every 2 s it tries to take off like a rocket - a sharp, earthquake-like shake while two smoke jets shoot out sideways from under it */
+body > #container > #menu > li > a.nav-home-link { position: relative !important; overflow: visible !important; }
+body > #container > #menu > li > a.nav-home-link .nav-home { transform-origin: 50% 50%; animation: home-liftoff 3s ease-in-out infinite; position: relative; z-index: 2; }
+body > #container > #menu > li > a.nav-home-link::before,
+body > #container > #menu > li > a.nav-home-link::after {
+  content: ""; position: absolute; top: calc(50% + .95em); width: 1.45em; height: .75em; pointer-events: none; opacity: 0; z-index: 1;
+  background: #9a9ca3;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath d='M0 .5C2 .6 3.5 2.5 5 5.5 7.5 11 13 16.5 22 17.2c8 .6 14.5-3 15.6-9.6.4-2.6-2.4-3.8-3.6-1.6-1.6 3-4.6 5.6-10.2 5.2C15.8 10.6 10.5 6.5 7.6 3.6 5.4 1.4 3.2 0 0 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath d='M0 .5C2 .6 3.5 2.5 5 5.5 7.5 11 13 16.5 22 17.2c8 .6 14.5-3 15.6-9.6.4-2.6-2.4-3.8-3.6-1.6-1.6 3-4.6 5.6-10.2 5.2C15.8 10.6 10.5 6.5 7.6 3.6 5.4 1.4 3.2 0 0 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 1.5px rgba(154, 156, 163, .6));
+}
+body > #container > #menu > li > a.nav-home-link::after { left: 50%; transform-origin: 0 0; animation: home-jet-r 3s linear infinite; }
+body > #container > #menu > li > a.nav-home-link::before { left: 50%; transform-origin: 0 0; animation: home-jet-l 3s linear infinite; }
+body > #container > #menu > li > a.nav-home-link:hover .nav-home,
+body > #container > #menu > li > a.nav-home-link:hover::before,
+body > #container > #menu > li > a.nav-home-link:hover::after,
+body > #container > #menu > li > a.nav-home-link:focus-visible .nav-home,
+body > #container > #menu > li > a.nav-home-link:focus-visible::before,
+body > #container > #menu > li > a.nav-home-link:focus-visible::after { animation: none; }
+@keyframes home-liftoff {
+  0%, 76%, 100% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  4% { transform: translate(0, 0.3px) rotate(-3deg) scale(1); opacity: 1; }
+  10% { transform: translate(0, 0.8px) rotate(4deg) scale(1); opacity: 1; }
+  15.5% { transform: translate(0, 1.2px) rotate(-5deg) scale(1); opacity: 1; }
+  20.5% { transform: translate(0, 1.6px) rotate(5.5deg) scale(1); opacity: 1; }
+  25% { transform: translate(0, 2.0px) rotate(-6deg) scale(1); opacity: 1; }
+  29% { transform: translate(0, 2.3px) rotate(6.5deg) scale(1); opacity: 1; }
+  32.5% { transform: translate(0, 2.5px) rotate(-7deg) scale(1); opacity: 1; }
+  35.7% { transform: translate(0, 2.8px) rotate(7deg) scale(1); opacity: 1; }
+  38.6% { transform: translate(0, 3.0px) rotate(-7deg) scale(1); opacity: 1; }
+  41.2% { transform: translate(0, 3.2px) rotate(7deg) scale(1); opacity: 1; }
+  43.6% { transform: translate(0, 3.4px) rotate(-6.5deg) scale(1); opacity: 1; }
+  45.8% { transform: translate(0, 3.6px) rotate(6deg) scale(1); opacity: 1; }
+  47.8% { transform: translate(0, 3.7px) rotate(-5.5deg) scale(1); opacity: 1; }
+  49.6% { transform: translate(0, 3.9px) rotate(5deg) scale(1); opacity: 1; }
+  51.2% { transform: translate(0, 4.0px) rotate(-4deg) scale(1); opacity: 1; }
+  53% { transform: translate(0, 4.6px) rotate(0) scale(1.08, .88); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, 1, .5); }
+  55% { transform: translate(0, -2px) rotate(0) scale(.94, 1.1); opacity: 1; animation-timing-function: cubic-bezier(.2, .9, .3, 1); }
+  56.3% { transform: translate(0, -20px) rotate(0) scale(.9, 1.14); opacity: 1; animation-timing-function: ease-out; }
+  58% { transform: translate(0, -22px) rotate(0) scale(.95, 1.06); opacity: 1; animation-timing-function: ease-in-out; }
+  62% { transform: translate(0, -21px) rotate(0) scale(.93, 1.09); opacity: 1; animation-timing-function: cubic-bezier(.9, 0, 1, .5); }
+  63.2% { transform: translate(0, 7px) rotate(0) scale(1.3, .66); opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  67.2% { transform: translate(0, -4px) rotate(0) scale(.93, 1.08); opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  71.2% { transform: translate(0, 1px) rotate(0) scale(1.04, .96); opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  75% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+}
+@keyframes home-jet-r {
+  0% { opacity: 0; transform: translateX(0) scale(.1, .5); }
+  5% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  5.5% { opacity: .9; transform: translateX(0) scale(0.35, .8); }
+  8.0% { opacity: .75; transform: translateX(0.15em) scale(0.75, 1); }
+  14.9% { opacity: 0; transform: translateX(0.55em) translateY(-.15em) scale(1.05, .7); }
+  15% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  15.5% { opacity: .9; transform: translateX(0) scale(0.35, .8); }
+  18.0% { opacity: .75; transform: translateX(0.15em) scale(0.75, 1); }
+  24.9% { opacity: 0; transform: translateX(0.55em) translateY(-.15em) scale(1.05, .7); }
+  25% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  25.5% { opacity: .9; transform: translateX(0) scale(0.35, .8); }
+  28.0% { opacity: .75; transform: translateX(0.15em) scale(0.75, 1); }
+  34.9% { opacity: 0; transform: translateX(0.55em) translateY(-.15em) scale(1.05, .7); }
+  35% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  35.5% { opacity: .9; transform: translateX(0) scale(0.35, .8); }
+  38.0% { opacity: .75; transform: translateX(0.15em) scale(0.75, 1); }
+  44.9% { opacity: 0; transform: translateX(0.55em) translateY(-.15em) scale(1.05, .7); }
+  45% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  45.5% { opacity: .9; transform: translateX(0) scale(0.35, .8); }
+  47.4% { opacity: .75; transform: translateX(0.15em) scale(0.75, 1); }
+  52.9% { opacity: 0; transform: translateX(0.55em) translateY(-.15em) scale(1.05, .7); }
+  53% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  53.5% { opacity: .9; transform: translateX(0) scale(0.47, .8); }
+  55.4% { opacity: .75; transform: translateX(0.20em) scale(1.01, 1); }
+  60.9% { opacity: 0; transform: translateX(0.74em) translateY(-.15em) scale(1.42, .7); }
+  100% { opacity: 0; transform: translateX(0) scale(.1, .5); }
+}
+@keyframes home-jet-l {
+  0% { opacity: 0; transform: translateX(0) scale(-.1, .5); }
+  5% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  5.5% { opacity: .9; transform: translateX(0) scale(-0.35, .8); }
+  8.0% { opacity: .75; transform: translateX(-0.15em) scale(-0.75, 1); }
+  14.9% { opacity: 0; transform: translateX(-0.55em) translateY(-.15em) scale(-1.05, .7); }
+  15% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  15.5% { opacity: .9; transform: translateX(0) scale(-0.35, .8); }
+  18.0% { opacity: .75; transform: translateX(-0.15em) scale(-0.75, 1); }
+  24.9% { opacity: 0; transform: translateX(-0.55em) translateY(-.15em) scale(-1.05, .7); }
+  25% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  25.5% { opacity: .9; transform: translateX(0) scale(-0.35, .8); }
+  28.0% { opacity: .75; transform: translateX(-0.15em) scale(-0.75, 1); }
+  34.9% { opacity: 0; transform: translateX(-0.55em) translateY(-.15em) scale(-1.05, .7); }
+  35% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  35.5% { opacity: .9; transform: translateX(0) scale(-0.35, .8); }
+  38.0% { opacity: .75; transform: translateX(-0.15em) scale(-0.75, 1); }
+  44.9% { opacity: 0; transform: translateX(-0.55em) translateY(-.15em) scale(-1.05, .7); }
+  45% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  45.5% { opacity: .9; transform: translateX(0) scale(-0.35, .8); }
+  47.4% { opacity: .75; transform: translateX(-0.15em) scale(-0.75, 1); }
+  52.9% { opacity: 0; transform: translateX(-0.55em) translateY(-.15em) scale(-1.05, .7); }
+  53% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  53.5% { opacity: .9; transform: translateX(0) scale(-0.47, .8); }
+  55.4% { opacity: .75; transform: translateX(-0.20em) scale(-1.01, 1); }
+  60.9% { opacity: 0; transform: translateX(-0.74em) translateY(-.15em) scale(-1.42, .7); }
+  100% { opacity: 0; transform: translateX(0) scale(-.1, .5); }
+}
+/* When the house shoots up, Contacts and Collabs get stretched by their corners next to it, then snap back and pull it down */
+body > #container > #menu > li:has(+ li > a.nav-home-link) > a,
+body > #container > #menu > li:has(> a.nav-home-link) + li > a { display: inline-block !important; will-change: transform; }
+body > #container > #menu > li:has(+ li > a.nav-home-link) > a { transform-origin: 0% 50%; animation: home-pull-l 3s linear infinite; }
+body > #container > #menu > li:has(> a.nav-home-link) + li > a { transform-origin: 100% 50%; animation: home-pull-r 3s linear infinite; }
+body > #container > #menu:has(a.nav-home-link:hover) > li > a,
+body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a { animation: none !important; }
+@keyframes home-pull-r {
+  0%, 55% { transform: none; }
+  56.3% { transform: perspective(140px) rotateY(28deg) skewY(13deg) scale(1.06); animation-timing-function: ease-out; }
+  58% { transform: perspective(140px) rotateY(33deg) skewY(16deg) scale(1.09); animation-timing-function: ease-in-out; }
+  62% { transform: perspective(140px) rotateY(31deg) skewY(15deg) scale(1.08); animation-timing-function: cubic-bezier(.9, 0, 1, .5); }
+  63.2% { transform: perspective(140px) rotateY(-9deg) skewY(-5deg) scale(.97); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  67.2% { transform: perspective(140px) rotateY(4deg) skewY(2deg) scale(1.01); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  71.2% { transform: perspective(140px) rotateY(-1deg) skewY(-0.5deg) scale(1); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  75%, 100% { transform: none; }
+}
+@keyframes home-pull-l {
+  0%, 55% { transform: none; }
+  56.3% { transform: perspective(140px) rotateY(-28deg) skewY(-13deg) scale(1.06); animation-timing-function: ease-out; }
+  58% { transform: perspective(140px) rotateY(-33deg) skewY(-16deg) scale(1.09); animation-timing-function: ease-in-out; }
+  62% { transform: perspective(140px) rotateY(-31deg) skewY(-15deg) scale(1.08); animation-timing-function: cubic-bezier(.9, 0, 1, .5); }
+  63.2% { transform: perspective(140px) rotateY(9deg) skewY(5deg) scale(.97); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  67.2% { transform: perspective(140px) rotateY(-4deg) skewY(-2deg) scale(1.01); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  71.2% { transform: perspective(140px) rotateY(1deg) skewY(0.5deg) scale(1); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  75%, 100% { transform: none; }
+}
+/* Cursor over any menu item: every menu animation stops */
+body > #container > #menu:has(> li > a:hover) > li > a,
+body > #container > #menu:has(> li > a:hover) > li > a.nav-home-link .nav-home,
+body > #container > #menu:has(> li > a:hover) > li > a.nav-home-link::before,
+body > #container > #menu:has(> li > a:hover) > li > a.nav-home-link::after { animation: none !important; }
+/* Smoke lines under the house: thin curved strokes that keep coming out, one after another, while it blows */
+body > #container > #menu > li > a.nav-home-link::before,
+body > #container > #menu > li > a.nav-home-link::after { content: none !important; }
+body > #container > #menu > li > a.nav-home-link .hj {
+  position: absolute; top: calc(50% + .95em); left: 50%; width: 1.5em; height: .75em; pointer-events: none; opacity: 0; z-index: 1;
+  background: #9a9ca3; transform-origin: 0 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath d='M1.5 1.5C4 2.5 6 9 14 13c8 4 18 2.5 22.5-5.5' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath d='M1.5 1.5C4 2.5 6 9 14 13c8 4 18 2.5 22.5-5.5' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: home-line-r 3s linear infinite; animation-delay: calc(var(--i) * 45ms);
+}
+body > #container > #menu > li > a.nav-home-link .hj-l { animation-name: home-line-l; }
+body > #container > #menu:has(> li > a:hover) > li > a.nav-home-link .hj,
+body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-link .hj { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { body > #container > #menu > li > a.nav-home-link .hj { animation: none !important; } }
+@keyframes home-line-r {
+  0% { opacity: 0; transform: translateX(0) scale(.1, .5); }
+  4% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  4.5% { opacity: .95; transform: translateX(0) scale(0.40, .8); }
+  7.2% { opacity: .8; transform: translateX(0.12em) scale(0.80, 1); }
+  12.9% { opacity: 0; transform: translateX(0.50em) translateY(-.12em) scale(1.05, .75); }
+  13% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  13.5% { opacity: .95; transform: translateX(0) scale(0.40, .8); }
+  16.1% { opacity: .8; transform: translateX(0.12em) scale(0.80, 1); }
+  21.9% { opacity: 0; transform: translateX(0.50em) translateY(-.12em) scale(1.05, .75); }
+  22% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  22.5% { opacity: .95; transform: translateX(0) scale(0.40, .8); }
+  25.1% { opacity: .8; transform: translateX(0.12em) scale(0.80, 1); }
+  30.9% { opacity: 0; transform: translateX(0.50em) translateY(-.12em) scale(1.05, .75); }
+  31% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  31.5% { opacity: .95; transform: translateX(0) scale(0.40, .8); }
+  34.1% { opacity: .8; transform: translateX(0.12em) scale(0.80, 1); }
+  39.9% { opacity: 0; transform: translateX(0.50em) translateY(-.12em) scale(1.05, .75); }
+  40% { opacity: 0; transform: translateX(0) scale(0.15, .5); }
+  40.5% { opacity: .95; transform: translateX(0) scale(0.40, .8); }
+  43.3% { opacity: .8; transform: translateX(0.12em) scale(0.80, 1); }
+  49.4% { opacity: 0; transform: translateX(0.50em) translateY(-.12em) scale(1.05, .75); }
+  100% { opacity: 0; transform: translateX(0) scale(.1, .5); }
+}
+@keyframes home-line-l {
+  0% { opacity: 0; transform: translateX(0) scale(-.1, .5); }
+  4% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  4.5% { opacity: .95; transform: translateX(0) scale(-0.40, .8); }
+  7.2% { opacity: .8; transform: translateX(-0.12em) scale(-0.80, 1); }
+  12.9% { opacity: 0; transform: translateX(-0.50em) translateY(-.12em) scale(-1.05, .75); }
+  13% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  13.5% { opacity: .95; transform: translateX(0) scale(-0.40, .8); }
+  16.1% { opacity: .8; transform: translateX(-0.12em) scale(-0.80, 1); }
+  21.9% { opacity: 0; transform: translateX(-0.50em) translateY(-.12em) scale(-1.05, .75); }
+  22% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  22.5% { opacity: .95; transform: translateX(0) scale(-0.40, .8); }
+  25.1% { opacity: .8; transform: translateX(-0.12em) scale(-0.80, 1); }
+  30.9% { opacity: 0; transform: translateX(-0.50em) translateY(-.12em) scale(-1.05, .75); }
+  31% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  31.5% { opacity: .95; transform: translateX(0) scale(-0.40, .8); }
+  34.1% { opacity: .8; transform: translateX(-0.12em) scale(-0.80, 1); }
+  39.9% { opacity: 0; transform: translateX(-0.50em) translateY(-.12em) scale(-1.05, .75); }
+  40% { opacity: 0; transform: translateX(0) scale(-0.15, .5); }
+  40.5% { opacity: .95; transform: translateX(0) scale(-0.40, .8); }
+  43.3% { opacity: .8; transform: translateX(-0.12em) scale(-0.80, 1); }
+  49.4% { opacity: 0; transform: translateX(-0.50em) translateY(-.12em) scale(-1.05, .75); }
+  100% { opacity: 0; transform: translateX(0) scale(-.1, .5); }
+}
+/* During the flight: straight exhaust lines shoot down out of the house, very fast */
+body > #container > #menu > li > a.nav-home-link .hv {
+  position: absolute; top: calc(50% + .9em); left: calc(50% + var(--x)); width: 2px; height: 1em; margin-left: -1px; border-radius: 2px;
+  background: linear-gradient(#9a9ca3, rgba(154, 156, 163, 0)); transform-origin: 50% 0; pointer-events: none; opacity: 0; z-index: 1;
+  animation: home-vline 3s linear infinite; animation-delay: var(--d);
+}
+body > #container > #menu:has(> li > a:hover) > li > a.nav-home-link .hv,
+body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-link .hv { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { body > #container > #menu > li > a.nav-home-link .hv { animation: none !important; } }
+@keyframes home-vline {
+  0%, 54.6% { opacity: 0; transform: translateY(0) scaleY(0); }
+  55.1% { opacity: 1; transform: translateY(-4px) scaleY(.5); }
+  55.7% { opacity: 1; transform: translateY(-14px) scaleY(1.8); }
+  56.3% { opacity: .9; transform: translateY(-20px) scaleY(2.2); }
+  58%   { opacity: .5; transform: translateY(-22px) scaleY(1.4); }
+  61.5% { opacity: 0; transform: translateY(-21px) scaleY(.4); }
+  100%  { opacity: 0; transform: translateY(0) scaleY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body > #container > #menu > li > a.nav-home-link .nav-home,
+  body > #container > #menu > li > a.nav-home-link::before,
+  body > #container > #menu > li > a.nav-home-link::after,
+  body > #container > #menu > li > a { animation: none !important; }
+}
+</style>
 </head>
 
 <body>
@@ -745,11 +976,11 @@ main.gallery-page #gallery .pin-grid.js-masonry .pin { position: absolute !impor
     <a class="home-fixed-link" href="index.html">Home</a>
   <ul id="menu">
     <li><a href="contacts.html">Contacts</a></li>
-    <li><a href="index.html">Home</a></li>
-    <li><a href="animation.html">Gallery 1</a></li>
-    <li><a class="ai-video" href="gallery2.html" aria-current="page">Gallery 2</a></li>
+    <li><a class="nav-home-link" href="index.html" aria-label="Home" title="Home"><svg class="nav-home" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 2.6 11a.9.9 0 0 0 1.15 1.38L5 11.34V20a1 1 0 0 0 1 1h4.2v-5.6h3.6V21H18a1 1 0 0 0 1-1v-8.66l1.25 1.04A.9.9 0 0 0 21.4 11Z" fill="currentColor"/></svg><span class="hj hj-r" style="--i:0" aria-hidden="true"></span><span class="hj hj-r" style="--i:1" aria-hidden="true"></span><span class="hj hj-r" style="--i:2" aria-hidden="true"></span><span class="hj hj-r" style="--i:3" aria-hidden="true"></span><span class="hj hj-l" style="--i:0" aria-hidden="true"></span><span class="hj hj-l" style="--i:1" aria-hidden="true"></span><span class="hj hj-l" style="--i:2" aria-hidden="true"></span><span class="hj hj-l" style="--i:3" aria-hidden="true"></span><span class="hv" style="--x:-.32em;--d:0ms" aria-hidden="true"></span><span class="hv" style="--x:0em;--d:25ms" aria-hidden="true"></span><span class="hv" style="--x:.32em;--d:50ms" aria-hidden="true"></span><span class="hv" style="--x:-.16em;--d:90ms" aria-hidden="true"></span><span class="hv" style="--x:.16em;--d:115ms" aria-hidden="true"></span></a></li>
+    <li><a href="projects.html">Collabs</a></li>
+    <li><a href="animation.html">Assets</a></li>
+    <li><a class="ai-video" href="gallery2.html" aria-current="page">Inputs</a></li>
     <li><a href="cv.html">CV</a></li>
-    <li><a href="projects.html">Collaborations</a></li>
   </ul>
 </div>
 
@@ -1378,5 +1609,7 @@ main.gallery-page #gallery .pin-grid.js-masonry .pin { position: absolute !impor
       layout();
     })();
   </script>
+  <script src="js/play-overlay.js"></script>
+  <script src="js/menu-fx.js"></script>
 </body>
 </html>
