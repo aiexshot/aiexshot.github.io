@@ -1055,6 +1055,13 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
     align-items: start;
   }
   html.is-windows main.animation-grid-page > * { grid-column: 1 / -1; }
+  html.is-windows .animation-grid-page .feature-stage {
+    grid-template-columns:
+      calc((100% * .65 - 2 * var(--s) - 40px) * .86)
+      repeat(2, calc(2 * var(--s) * .86 + 8px)) !important;
+    column-gap: 10px !important;
+  }
+  html.is-windows .animation-grid-page .feature-stage .stage-scroll { gap: 8px !important; }
   html.is-windows main.animation-grid-page::after { display: none; }
   html.is-windows main.animation-grid-page > #gallery.video-section,
   html.is-windows main.animation-grid-page > #rig.video-section {
