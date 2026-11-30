@@ -1048,7 +1048,7 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
 <style id="windows-assets-panels">
 .windows-stage-rail, .windows-stage-reel { display: contents; }
 .windows-stage-caption { display: none; }
-.windows-assets-header, .windows-assets-intro, .windows-assets-section-head { display: none; }
+.windows-assets-intro, .windows-assets-section-head { display: none; }
 @media (min-width: 1101px) {
   html.is-windows main.animation-grid-page {
     display: grid;
@@ -1065,39 +1065,16 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
     background: radial-gradient(ellipse at 40% 4%, #18202a 0%, #090b0f 44%, #08090c 78%) !important;
     color: #f7f8fa;
   }
-  html.is-windows body > #container, html.is-windows #cv-top-banner,
   html.is-windows #gallery-title, html.is-windows #rig-title,
   html.is-windows #rig-grid .focus-blur, html.is-windows #rig-grid .uncover-cue { display: none !important; }
-  html.is-windows .windows-assets-header {
-    position: sticky; top: 0; z-index: 10000;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center; gap: 24px; min-height: 62px;
-    padding: 0 2.5%;
-    border-bottom: 1px solid #272b32;
-    background: rgba(10,12,16,.94); backdrop-filter: blur(12px);
-    color: #f7f8fa; font-family: Inter, Arial, sans-serif;
+  html.is-windows body > #container {
+    background: rgba(10,12,16,.94) !important;
+    border-bottom-color: #272b32;
   }
-  html.is-windows .windows-assets-header a { color: inherit; text-decoration: none; }
-  html.is-windows .windows-assets-brand { display: flex; align-items: center; gap: 17px; width: fit-content; }
-  html.is-windows .windows-assets-brand > strong { font: italic 900 clamp(29px, 3vw, 45px)/1 Inter, Arial, sans-serif; letter-spacing: -.09em; }
-  html.is-windows .windows-assets-brand > strong span { color: #d1fe17; }
-  html.is-windows .windows-assets-byline { display: grid; gap: 4px; padding-left: 15px; border-left: 1px solid #32353b; }
-  html.is-windows .windows-assets-byline b { font-size: 14px; white-space: nowrap; }
-  html.is-windows .windows-assets-byline small { color: #cbd0d6; font-size: 11px; white-space: nowrap; }
-  html.is-windows .windows-assets-header nav { display: flex; align-items: stretch; gap: clamp(14px, 2.5vw, 44px); align-self: stretch; }
-  html.is-windows .windows-assets-header nav a { display: grid; place-items: center; position: relative; font-size: 15px; }
-  html.is-windows .windows-assets-header nav a:hover,
-  html.is-windows .windows-assets-header nav a[aria-current] { color: #d1fe17; }
-  html.is-windows .windows-assets-header nav a[aria-current]::after {
-    content: ""; position: absolute; inset: auto -12px 0;
-    height: 2px; background: #d1fe17; box-shadow: 0 -4px 16px #b6e00090;
-  }
-  html.is-windows .windows-assets-contact {
-    justify-self: end; display: flex; align-items: center; gap: 9px;
-    border: 1px solid #c5c9d0; border-radius: 999px; padding: 8px 17px;
-    font-size: 14px; font-weight: 700;
-  }
-  html.is-windows .windows-assets-contact:hover,
+  html.is-windows body > #container > #menu > li > a { color: #f7f8fa !important; }
+  html.is-windows body > #container > #menu > li > a:hover,
+  html.is-windows body > #container > #menu > li > a:focus-visible,
+  html.is-windows body > #container > #menu > li > a[aria-current="page"] { color: #d1fe17 !important; }
   html.is-windows .windows-assets-section-head a:hover { color: #d1fe17; border-color: #d1fe17; }
   html.is-windows .windows-assets-intro {
     display: block; position: absolute; top: 0; left: 0; z-index: 4;
@@ -1319,20 +1296,6 @@ html.is-android body > .dock {
   </div>
 
 
-  <header class="windows-assets-header">
-    <a class="windows-assets-brand" href="index.html" aria-label="AIEX home">
-      <strong>AIE<span>X</span></strong>
-      <span class="windows-assets-byline"><b>Alexandru Gon&#539;a</b><small>CGI / VFX / Compositing / AI Artist</small></span>
-    </a>
-    <nav aria-label="Main">
-      <a href="index.html">Reel</a>
-      <a href="projects.html">Projects</a>
-      <a href="animation.html" aria-current="page">Assets</a>
-      <a href="gallery2.html">Inputs</a>
-      <a href="cv.html">CV</a>
-    </nav>
-    <a class="windows-assets-contact" href="contacts.html"><span aria-hidden="true">&#9993;</span> Contact</a>
-  </header>
   <div id="container">
     <a class="site-logo" href="index.html" aria-label="Home">
       <img src="favicon/logo.png" alt="Logo">
