@@ -12,6 +12,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://vjs.zencdn.net/8.23.4/video-js.css">
 <link rel="stylesheet" href="css/mobile-feed.css">
+<style>
+  #ai-2d-video .local-ai-pulse { animation: mobile-ai-pulse 1.05s ease-in-out infinite; }
+  @keyframes mobile-ai-pulse {
+    0%, 100% { color: #155300; }
+    50% { color: #397900; text-shadow: 0 0 5px #b1ef75; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #ai-2d-video .local-ai-pulse { animation: none; }
+  }
+</style>
 </head>
 <body>
   <header class="top">
@@ -113,6 +123,21 @@
           <h2>CGI Music Video</h2>
           <div class="yt-sub">AIEX Stuff · Framebreed</div>
           <div class="yt-desc">I modeled the male character’s anatomy from scratch (muscles, bones, and tissues) and simulated it, created the rigging, modified the MetaHuman model, and produced the animation: 50% hand-animated by me and 50% cleaned-up motion capture. In collaboration with <strong>Framebreed</strong>. <a href="https://youtu.be/heP7xjI398s?si=6D4krSk0Foz9vUrK" target="_blank" rel="noopener noreferrer">Full music video is here.</a></div>
+        </div>
+        <button class="yt-more" type="button" aria-label="Show full description" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+      </div>
+    </article>
+    <article class="yt-card" id="ai-2d-video">
+      <button class="yt-thumb" type="button" data-src="https://stream.mux.com/x7pdABeftdfxtbaBHlYBvbjUzrW019cfnmLihvVVBNyM.m3u8?min_resolution=720p&amp;max_resolution=720p" aria-label="Play: AI Video with 2D Elements">
+        <img src="https://image.mux.com/x7pdABeftdfxtbaBHlYBvbjUzrW019cfnmLihvVVBNyM/thumbnail.jpg?width=960" alt="" loading="lazy" decoding="async">
+        <span class="yt-dur" hidden></span>
+      </button>
+      <div class="yt-meta">
+        <img class="yt-avatar" src="favicon/logo.png" alt="">
+        <div class="yt-text">
+          <h2>AI Video with 2D Elements</h2>
+          <div class="yt-sub">AIEX Stuff</div>
+          <div class="yt-desc">A rotating animation with elements that come apart and 2D effects. Everything was created <span class="local-ai-pulse">exclusively with AI models running locally on my computer.</span></div>
         </div>
         <button class="yt-more" type="button" aria-label="Show full description" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       </div>
