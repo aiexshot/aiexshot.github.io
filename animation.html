@@ -1048,18 +1048,96 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
 <style id="windows-assets-panels">
 .windows-stage-rail, .windows-stage-reel { display: contents; }
 .windows-stage-caption { display: none; }
+.windows-assets-header, .windows-assets-intro, .windows-assets-section-head { display: none; }
 @media (min-width: 1101px) {
   html.is-windows main.animation-grid-page {
-    --panel-width: calc(((100% - 40px) * .65 - 82.67px) / 1.5 + 48px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(2, var(--panel-width)) minmax(0, 1fr);
-    column-gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    width: min(95%, 1740px);
+    margin: 16px auto 64px !important;
+    left: auto;
+    transform: none;
     align-items: start;
   }
   html.is-windows main.animation-grid-page > * { grid-column: 1 / -1; }
+  html.is-windows, html.is-windows body {
+    background: radial-gradient(ellipse at 40% 4%, #18202a 0%, #090b0f 44%, #08090c 78%) !important;
+    color: #f7f8fa;
+  }
+  html.is-windows body > #container, html.is-windows #cv-top-banner,
+  html.is-windows #gallery-title, html.is-windows #rig-title,
+  html.is-windows #rig-grid .focus-blur, html.is-windows #rig-grid .uncover-cue { display: none !important; }
+  html.is-windows .windows-assets-header {
+    position: sticky; top: 0; z-index: 10000;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center; gap: 24px; min-height: 62px;
+    padding: 0 2.5%;
+    border-bottom: 1px solid #272b32;
+    background: rgba(10,12,16,.94); backdrop-filter: blur(12px);
+    color: #f7f8fa; font-family: Inter, Arial, sans-serif;
+  }
+  html.is-windows .windows-assets-header a { color: inherit; text-decoration: none; }
+  html.is-windows .windows-assets-brand { display: flex; align-items: center; gap: 17px; width: fit-content; }
+  html.is-windows .windows-assets-brand > strong { font: italic 900 clamp(29px, 3vw, 45px)/1 Inter, Arial, sans-serif; letter-spacing: -.09em; }
+  html.is-windows .windows-assets-brand > strong span { color: #d1fe17; }
+  html.is-windows .windows-assets-byline { display: grid; gap: 4px; padding-left: 15px; border-left: 1px solid #32353b; }
+  html.is-windows .windows-assets-byline b { font-size: 14px; white-space: nowrap; }
+  html.is-windows .windows-assets-byline small { color: #cbd0d6; font-size: 11px; white-space: nowrap; }
+  html.is-windows .windows-assets-header nav { display: flex; align-items: stretch; gap: clamp(14px, 2.5vw, 44px); align-self: stretch; }
+  html.is-windows .windows-assets-header nav a { display: grid; place-items: center; position: relative; font-size: 15px; }
+  html.is-windows .windows-assets-header nav a:hover,
+  html.is-windows .windows-assets-header nav a[aria-current] { color: #d1fe17; }
+  html.is-windows .windows-assets-header nav a[aria-current]::after {
+    content: ""; position: absolute; inset: auto -12px 0;
+    height: 2px; background: #d1fe17; box-shadow: 0 -4px 16px #b6e00090;
+  }
+  html.is-windows .windows-assets-contact {
+    justify-self: end; display: flex; align-items: center; gap: 9px;
+    border: 1px solid #c5c9d0; border-radius: 999px; padding: 8px 17px;
+    font-size: 14px; font-weight: 700;
+  }
+  html.is-windows .windows-assets-contact:hover,
+  html.is-windows .windows-assets-section-head a:hover { color: #d1fe17; border-color: #d1fe17; }
+  html.is-windows .windows-assets-intro {
+    display: block; position: absolute; top: 0; left: 0; z-index: 4;
+    width: min(76%, 465px); padding: 22px 22px 30px;
+    color: #fff; font-family: Inter, Arial, sans-serif;
+    background: radial-gradient(ellipse at top left, rgba(6,9,16,.85), transparent 76%);
+    pointer-events: none;
+  }
+  html.is-windows .windows-assets-intro p { color: #eee; margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; }
+  html.is-windows .windows-assets-intro h1 {
+    margin: 0 0 5px; font-size: clamp(38px, 4.1vw, 72px); font-weight: 900; font-style: italic; line-height: 1.04; letter-spacing: -.055em;
+    color: #d1fe17; background: linear-gradient(105deg, #fff 15%, #d1fe17 75%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  html.is-windows .windows-assets-intro div { font-size: clamp(11px, .95vw, 16px); text-shadow: 0 1px 5px #000; }
+  html.is-windows main.animation-grid-page > #gallery.video-section,
+  html.is-windows main.animation-grid-page > #rig.video-section {
+    background: linear-gradient(#101318, #0d1014);
+    border: 1px solid #2b3037; border-radius: 21px; padding: 12px 0 14px !important;
+  }
+  html.is-windows .windows-assets-section-head {
+    display: flex; align-items: center; column-gap: 12px;
+    min-height: 44px; margin: 0 12px 12px; padding: 0 6px;
+    color: #f7f8fa; font-family: Inter, Arial, sans-serif;
+  }
+  html.is-windows .windows-assets-section-icon { color: #d1fe17; font-size: 27px; }
+  html.is-windows .windows-assets-section-head h2 { font-size: 26px; margin: 0; letter-spacing: -.045em; }
+  html.is-windows .windows-assets-section-head p { margin: 0; color: #c9cdd4; font-size: clamp(10px, .85vw, 14px); }
+  html.is-windows .windows-assets-section-head a {
+    margin-left: auto; padding: 7px 11px; border: 1px solid #a4a8af; border-radius: 999px;
+    color: #fff; text-decoration: none; white-space: nowrap; font-size: 12px;
+  }
+  html.is-windows .windows-assets-section-head a span { color: #d1fe17; margin-left: 4px; }
+  html.is-windows #gallery .pin, html.is-windows #rig-grid .video-card-player { border-radius: 11px !important; }
+  html.is-windows #rig-grid { gap: 12px !important; margin-bottom: 0 !important; }
+  html.is-windows #rig-grid > .video-card { translate: none !important; }
+  html.is-windows #rig-grid .yt-play { width: 49px; height: 49px; border-radius: 50%; }
+  html.is-windows #rig-grid .yt-play::after { left: 20px; top: 15px; }
   html.is-windows .animation-grid-page .feature-stage {
-    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr) !important;
-    width: calc(100% - 28px) !important;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr) !important;
+    width: 100% !important;
     column-gap: 9px !important;
   }
   html.is-windows .feature-stage .windows-stage-rail {
@@ -1142,10 +1220,10 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
     min-width: 0;
     float: none;
     box-sizing: border-box;
-    margin: 28px 0 0 !important;
+    margin: 22px 0 0 !important;
   }
-  html.is-windows main.animation-grid-page > #gallery.video-section { grid-column: 2; }
-  html.is-windows main.animation-grid-page > #rig.video-section { grid-column: 3; }
+  html.is-windows main.animation-grid-page > #gallery.video-section { grid-column: 1; }
+  html.is-windows main.animation-grid-page > #rig.video-section { grid-column: 2; }
 }
 </style>
 <style id="assets-android-look">
@@ -1241,6 +1319,20 @@ html.is-android body > .dock {
   </div>
 
 
+  <header class="windows-assets-header">
+    <a class="windows-assets-brand" href="index.html" aria-label="AIEX home">
+      <strong>AIE<span>X</span></strong>
+      <span class="windows-assets-byline"><b>Alexandru Gon&#539;a</b><small>CGI / VFX / Compositing / AI Artist</small></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="index.html">Reel</a>
+      <a href="projects.html">Projects</a>
+      <a href="animation.html" aria-current="page">Assets</a>
+      <a href="gallery2.html">Inputs</a>
+      <a href="cv.html">CV</a>
+    </nav>
+    <a class="windows-assets-contact" href="contacts.html"><span aria-hidden="true">&#9993;</span> Contact</a>
+  </header>
   <div id="container">
     <a class="site-logo" href="index.html" aria-label="Home">
       <img src="favicon/logo.png" alt="Logo">
@@ -1260,6 +1352,11 @@ html.is-android body > .dock {
     <h2 class="section-title section-title--first is-active" id="animation-title"><span>Animation</span></h2>
     <div class="video-grid feature-stage">
         <article class="video-card">
+          <div class="windows-assets-intro">
+            <p>Production Assets</p>
+            <h1>Animation</h1>
+            <div>Character / Creature / Rig / Motion / Real-Time</div>
+          </div>
           <div class="video-card-player">
             <video id="animation-video-1" class="video-js" controls muted loop playsinline preload="none" poster="https://image.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y/thumbnail.jpg?width=1920">
               <source data-src="https://stream.mux.com/1HjHatW00feo3KSj2y7SCSugypA02MPn2gCsVaGOX02x8Y.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
@@ -1487,6 +1584,12 @@ html.is-android body > .dock {
     </div>
     <section class="video-section" id="gallery" aria-label="Gallery">
       <h2 class="section-title" id="gallery-title"><span>Gallery</span></h2>
+      <div class="windows-assets-section-head">
+        <span class="windows-assets-section-icon" aria-hidden="true">&#9639;</span>
+        <h2>Gallery</h2>
+        <p>Selected works / Frames / Concepts</p>
+        <a href="#gallery-grid" aria-label="View all Gallery">View All <span aria-hidden="true">&#8594;</span></a>
+      </div>
       <div class="yt-meta assets-section-meta">
         <img class="yt-avatar" src="favicon/logo.png" alt="">
         <div class="yt-text">
@@ -1501,6 +1604,12 @@ html.is-android body > .dock {
 
     <section class="video-section" id="rig" aria-label="Rig">
       <h2 class="section-title" id="rig-title"><span>Rig</span></h2>
+      <div class="windows-assets-section-head">
+        <span class="windows-assets-section-icon" aria-hidden="true">&#9651;</span>
+        <h2>Rig</h2>
+        <p>Character Setup / Facial / Body / Crowd</p>
+        <a href="#rig-grid" aria-label="View all Rig">View All <span aria-hidden="true">&#8594;</span></a>
+      </div>
       <div class="yt-meta assets-section-meta">
         <img class="yt-avatar" src="favicon/logo.png" alt="">
         <div class="yt-text">
@@ -2114,7 +2223,7 @@ html.is-android body > .dock {
       const cue = document.querySelector('.uncover-cue');
       const section = document.getElementById('rig');
       const topGrid = document.querySelector('.animation-grid-page .video-grid');
-      if (!blur || !cue || !section) return;
+      if (!blur || !cue || !section || windowsSpotlight()) return;
       const grid = blur.parentElement;
       const cards = [...grid.querySelectorAll('.yt-player[data-yt]')];
       const home = Math.max(0, cards.findIndex(c => c.dataset.yt === blur.dataset.focus));
@@ -2521,7 +2630,8 @@ html.is-android body > .dock {
         seen.add(name);
         const fig = document.createElement('figure');
         fig.className = 'pin';
-        fig.style.setProperty('--ar', rnd(0.55, 1.05).toFixed(3));
+        const aspect = windowsSpotlight() ? rnd(1.15, 1.65) : rnd(0.55, 1.05);
+        fig.style.setProperty('--ar', aspect.toFixed(3));
         fig.style.setProperty('--z', rnd(1, 1.6).toFixed(3));
         fig.style.setProperty('--ox', Math.round(rnd(30, 70)) + '%');
         fig.style.setProperty('--oy', Math.round(rnd(30, 70)) + '%');
