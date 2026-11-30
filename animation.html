@@ -11,6 +11,8 @@
       document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover';
       document.getElementById('assets-mobile-font').media = 'all';
       document.getElementById('assets-mobile-styles').media = 'all';
+    } else if (/Windows/i.test(navigator.userAgent)) {
+      document.documentElement.classList.add('is-windows');
     }
   </script>
   <title>Assets</title>
@@ -1042,6 +1044,29 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
   box-shadow: 0 0 0 1px rgba(209,254,23,.45); transition: opacity .2s; }
 .rig-lightbox.is-small .rig-lb-close { opacity: 0; pointer-events: none; }
 .rig-lightbox .rig-lb-close:hover { background: #d1fe17; color: #0a0a0b; }
+</style>
+<style id="windows-assets-panels">
+@media (min-width: 1101px) {
+  html.is-windows main.animation-grid-page {
+    --panel-width: calc(((100% - 40px) * .65 - 82.67px) / 1.5 + 48px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, var(--panel-width)) minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: start;
+  }
+  html.is-windows main.animation-grid-page > * { grid-column: 1 / -1; }
+  html.is-windows main.animation-grid-page::after { display: none; }
+  html.is-windows main.animation-grid-page > #gallery.video-section,
+  html.is-windows main.animation-grid-page > #rig.video-section {
+    width: 100% !important;
+    min-width: 0;
+    float: none;
+    box-sizing: border-box;
+    margin: 28px 0 0 !important;
+  }
+  html.is-windows main.animation-grid-page > #gallery.video-section { grid-column: 2; }
+  html.is-windows main.animation-grid-page > #rig.video-section { grid-column: 3; }
+}
 </style>
 <style id="assets-android-look">
 html:not(.is-android) .assets-mobile-nav,
@@ -2363,7 +2388,9 @@ html.is-android body > .dock {
       let tileW = 0, expanded = false, targetW = 0, queued = false;
       grid.classList.add('js-masonry', 'no-anim');
 
-      const floating = () => getComputedStyle(panel).float === 'left';
+      const centeredPanels = () => document.documentElement.classList.contains('is-windows')
+        && window.matchMedia('(min-width: 1101px)').matches;
+      const canExpand = () => centeredPanels() || getComputedStyle(panel).float === 'left';
       const gpad = () => { const cs = getComputedStyle(grid); return [parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0]; };
       const colsWanted = () => fixedColumns || (parseInt(getComputedStyle(grid).getPropertyValue('--cols')) || 5);
 
@@ -2407,16 +2434,17 @@ html.is-android body > .dock {
       const relayout = (keep) => layout(expanded ? targetW : collapsedInner(), keep);
 
       const setExpanded = (on) => {
-        if (!floating()) on = false;
+        if (!canExpand()) on = false;
         if (on === expanded) return;
         if (on) {
           const pr = panel.getBoundingClientRect(), mr = main.getBoundingClientRect();
-          const extra = Math.max(0, (mr.right - 20) - pr.right);
+          const rightEdge = centeredPanels() && rig ? rig.getBoundingClientRect().right : mr.right - 20;
+          const extra = Math.max(0, rightEdge - pr.right);
           if (extra < tileW / 2) return;
           expanded = true;
           targetW = collapsedInner() + extra;
           panel.style.setProperty('width', (pr.width + extra) + 'px', 'important');
-          panel.style.setProperty('margin-right', (-extra) + 'px', 'important');   // keeps Rig where it is
+          if (!centeredPanels()) panel.style.setProperty('margin-right', (-extra) + 'px', 'important');
         } else {
           expanded = false;
           panel.style.removeProperty('width');
