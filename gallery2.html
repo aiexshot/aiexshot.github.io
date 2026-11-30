@@ -1599,6 +1599,11 @@ body > .dock-labels {
         layer.style.setProperty('--ty', (r.top + r.height / 2 - y) + 'px');
         const c = m.cloneNode(true);
         c.removeAttribute('style');
+        if (p.dataset.zoomSrc) {
+          c.loading = 'eager';
+          c.addEventListener('error', () => { c.src = m.currentSrc || m.src; }, { once: true });
+          c.src = p.dataset.zoomSrc;
+        }
         if (c.tagName === 'VIDEO') { c.muted = true; c.loop = true; c.playsInline = true; c.currentTime = m.currentTime || 0; c.play().catch(() => {}); }
         layer.appendChild(c);
         document.body.appendChild(layer);
@@ -1622,7 +1627,11 @@ body > .dock-labels {
         fig.style.setProperty('--z', rnd(1, 1.6).toFixed(3));
         fig.style.setProperty('--ox', Math.round(rnd(30, 70)) + '%');
         fig.style.setProperty('--oy', Math.round(rnd(30, 70)) + '%');
-        const src = DIR + name.split('/').map(encodeURIComponent).join('/');
+        const filename = name.split('/').map(encodeURIComponent).join('/');
+        const originalSrc = DIR + filename;
+        let usingReducedImage = isWindows && IMG.test(name);
+        const src = usingReducedImage ? 'images/for_gallery2_page_60/' + filename : originalSrc;
+        if (usingReducedImage) fig.dataset.zoomSrc = 'images/for_gallery2_page_93/' + filename;
         let m;
         if (VID.test(name)) {
           m = document.createElement('video');
@@ -1632,7 +1641,14 @@ body > .dock-labels {
           m = document.createElement('img');
           Object.assign(m, { src, alt: '', loading: 'lazy', decoding: 'async' });
         }
-        m.addEventListener('error', () => fig.remove());   // file not there (e.g. deleted) -> no empty tile
+        m.addEventListener('error', () => {
+          if (usingReducedImage) {
+            usingReducedImage = false;
+            m.src = originalSrc;
+          } else {
+            fig.remove();
+          }
+        });
         fig.appendChild(m);
         if (hover) { fig.addEventListener('pointerenter', () => open(fig)); fig.addEventListener('pointerleave', close); }
         grid.appendChild(fig);
