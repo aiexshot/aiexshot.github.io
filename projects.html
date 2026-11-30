@@ -745,6 +745,10 @@ main.projects-page #collab-grid .collab-card.is-wide video { object-fit: contain
 /* Collaborations panel spans the whole page width; tiles keep their size (more columns) */
 main.projects-page > #projects.video-section { max-width: none !important; width: auto !important; margin: 0 20px 40px !important; }
 </style>
+<style id="collab-windows-width">
+html.is-windows main.projects-page > #projects.video-section { margin-inline: 0 !important; }
+html.is-windows main.projects-page #collab-grid { padding-inline: 0 !important; }
+</style>
 <style id="collab-hls">
 main.projects-page .collab-player .video-js { width: 100% !important; height: 100% !important; padding-top: 0 !important; background: #000; }
 main.projects-page .collab-player .vjs-poster, main.projects-page .collab-player .vjs-control-bar,
@@ -2173,6 +2177,8 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
       const grid = document.getElementById('collab-grid');
       if (!grid) return;
       const cards = [...grid.querySelectorAll('.collab-card')];
+      const isWindows = /Windows/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+      if (isWindows) document.documentElement.classList.add('is-windows');
       const GAP = 8, TARGET = 200;   // tile width aims for ~200px
       const rnd = (a, b) => a + Math.random() * (b - a);
       cards.forEach(c => {
@@ -2189,7 +2195,10 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
         const cs = getComputedStyle(grid);
         pad = parseFloat(cs.paddingLeft) || 0;
         const inner = grid.clientWidth - pad - (parseFloat(cs.paddingRight) || 0);
-        const cols = Math.max(1, Math.round((inner + GAP) / (TARGET + GAP)));
+        // The previous layout reserved 20px outside and 16px inside each edge.
+        const previousInner = isWindows ? inner - 2 * (20 + 16) : inner;
+        const previousCols = Math.round((previousInner + GAP) / (TARGET + GAP));
+        const cols = Math.max(1, previousCols - Number(isWindows));
         tw = (inner - (cols - 1) * GAP) / cols;
         // top edge: columns start at different heights - the middle ones close to the top, the outer ones lower (max ~35px)
         if (!grid._topOff || grid._topOff.length !== cols) {
