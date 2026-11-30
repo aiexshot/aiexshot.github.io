@@ -1047,7 +1047,7 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
 </style>
 <style id="windows-assets-panels">
 .windows-stage-rail, .windows-stage-reel { display: contents; }
-.windows-stage-caption, .windows-stage-play { display: none; }
+.windows-stage-caption { display: none; }
 @media (min-width: 1101px) {
   html.is-windows main.animation-grid-page {
     --panel-width: calc(((100% - 40px) * .65 - 82.67px) / 1.5 + 48px);
@@ -1079,7 +1079,6 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
   html.is-windows #animation-title,
   html.is-windows .feature-stage .stage-label,
   html.is-windows .feature-stage .side-arrow,
-  html.is-windows .feature-stage .play-overlay,
   html.is-windows .feature-stage .yt-facade .yt-play { display: none !important; }
   html.is-windows .feature-stage .video-card {
     position: relative;
@@ -1088,7 +1087,8 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
     border-radius: 11px;
     translate: none !important;
   }
-  html.is-windows .feature-stage > .video-card { aspect-ratio: 1.83; }
+  html.is-windows .feature-stage > .video-card { width: 100%; aspect-ratio: 1.83; }
+  html.is-windows .feature-stage > .video-card > .video-card-player { position: absolute; inset: 0; }
   html.is-windows .windows-stage-reel .video-card { grid-column: span 3; }
   html.is-windows .windows-stage-reel .windows-stage-wide { grid-column: span 4; }
   html.is-windows .feature-stage .video-card-player {
@@ -1100,30 +1100,41 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
   html.is-windows .feature-stage .windows-stage-caption {
     display: grid; gap: 2px;
     position: absolute; inset: auto 0 0;
-    padding: 26px 42px 9px 12px;
+    padding: 26px 12px 9px;
     background: linear-gradient(transparent, rgba(8,10,12,.88));
     color: #fff; font: 600 14px/1.2 Inter, Arial, sans-serif;
     pointer-events: none;
   }
+  html.is-windows .feature-stage .windows-stage-caption {
+    transition: transform .14s ease-out;
+  }
+  html.is-windows .feature-stage .video-card:has(.timeline-hover) .windows-stage-caption {
+    transform: translateY(-24px);
+    transition-duration: 0s;
+    background: none;
+    z-index: 3;
+  }
+  html.is-windows .feature-stage .timeline-hover::after {
+    content: "";
+    position: absolute; inset: auto 0 0;
+    height: min(100%, 90px);
+    background: linear-gradient(transparent, rgba(8,10,12,.94));
+    pointer-events: none;
+    z-index: 1;
+  }
+  html.is-windows .feature-stage .timeline-hover .vjs-control-bar {
+    background: transparent !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0; box-shadow: none; border-radius: 0;
+    z-index: 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.is-windows .feature-stage .windows-stage-caption { transition: none; }
+  }
   html.is-windows .feature-stage > .video-card .windows-stage-caption { padding: 30px 16px 13px; font-size: 18px; }
   html.is-windows .feature-stage .windows-stage-caption small { color: #ddd; font-size: 11px; font-weight: 400; }
-  html.is-windows .feature-stage .windows-stage-play,
-  html.is-windows .feature-stage .yt-facade::after {
-    display: grid; place-items: center;
-    position: absolute; right: 10px; bottom: 10px;
-    width: 31px; height: 31px; padding: 0;
-    border: 1px solid rgba(255,255,255,.7); border-radius: 50%;
-    background: rgba(15,18,23,.6);
-    color: #fff; font: 14px/1 Arial, sans-serif;
-  }
-  html.is-windows .feature-stage .yt-facade::after { content: "\25B6"; }
-  html.is-windows .feature-stage .windows-stage-play { cursor: pointer; }
   html.is-windows .feature-stage video::-webkit-media-controls { display: none !important; }
-  html.is-windows .feature-stage .windows-stage-play:hover { background: rgba(15,18,23,.95); }
-  html.is-windows .feature-stage > .video-card .windows-stage-play {
-    width: 54px; height: 54px; top: 50%; left: 50%; right: auto; bottom: auto;
-    translate: -50% -50%; font-size: 22px;
-  }
   html.is-windows main.animation-grid-page::after { display: none; }
   html.is-windows main.animation-grid-page > #gallery.video-section,
   html.is-windows main.animation-grid-page > #rig.video-section {
@@ -1866,31 +1877,6 @@ html.is-android body > .dock {
         }
         card.append(caption);
 
-        const video = card.querySelector('video');
-        if (!video) continue;
-        const play = document.createElement('button');
-        play.type = 'button';
-        play.className = 'windows-stage-play';
-        function updatePlay(playing) {
-          play.textContent = playing ? '\u23F8' : '\u25B6';
-          play.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + title);
-        }
-        updatePlay(false);
-        card.append(play);
-        play.addEventListener('click', () => {
-          const player = videoStates.get(video)?.player;
-          if (player && !player.paused()) {
-            player.pause();
-            return;
-          }
-          if (!window.videojs) return;
-          startVisibleVideo(video);
-          const current = videoStates.get(video)?.player;
-          if (!current || player) return;
-          current.on('play', () => updatePlay(true));
-          current.on('pause', () => updatePlay(false));
-          updatePlay(!current.paused());
-        });
       }
     }
   </script>
@@ -1927,20 +1913,38 @@ html.is-android body > .dock {
       if (!state) {
         const source = element.querySelector('source[data-src]');
         if (!source) return;
-        const url = source.dataset.src;
+        const inWindowsStage = windowsSpotlight() && Boolean(element.closest('.feature-stage'));
+        const featuredOnWindows = inWindowsStage && element.id === 'animation-video-1';
+        const url = new URL(source.dataset.src);
+        if (featuredOnWindows) url.searchParams.delete('min_resolution');
         source.remove();
         const player = videojs(element, {
-          autoplay: false, muted: true, preload: 'none',
+          autoplay: featuredOnWindows ? 'muted' : false, muted: true,
+          preload: featuredOnWindows ? 'auto' : 'none',
+          ...(featuredOnWindows ? { html5: { vhs: { overrideNative: true } } } : {}),
+          ...(inWindowsStage ? { userActions: { click: false, doubleClick: false } } : {}),
           bigPlayButton: false,
           controlBar: { children: ['progressControl'] }
         });
         state = { player, visible: true };
         videoStates.set(element, state);
         const wrapper = player.el();
+        if (inWindowsStage) {
+          wrapper.addEventListener('click', (event) => {
+            if (event.target.closest('.vjs-control-bar, .play-overlay')) return;
+            if (player.paused()) {
+              state.pausedByUser = false;
+              player.play().catch(() => {});
+            } else {
+              state.pausedByUser = true;
+              player.pause();
+            }
+          });
+        }
         wrapper.addEventListener('pointermove', (event) => {
           if (event.pointerType !== 'mouse') return;
           wrapper.classList.add('timeline-hover');
-          if (!player.paused()) player.muted(false);
+          if (!player.paused() && (!inWindowsStage || navigator.userActivation?.hasBeenActive)) player.muted(false);
         });
         wrapper.addEventListener('pointerleave', (event) => {
           if (event.pointerType !== 'mouse') return;
@@ -1949,15 +1953,25 @@ html.is-android body > .dock {
         });
         player.on('play', () => {
           if (!state.visible || document.hidden) player.pause();
+          else state.pausedByUser = false;
         });
-        player.src({ src: url, type: 'application/x-mpegURL' });
+        const hlsSource = { src: url.href, type: 'application/x-mpegURL' };
+        if (featuredOnWindows) {
+          player.one('error', () => {
+            player.error(null);
+            player.src(hlsSource);
+            if (state.visible && !document.hidden) player.play().catch(() => {});
+          });
+          player.src({ src: 'images/assets-animation-featured-480p.mp4', type: 'video/mp4' });
+        } else {
+          player.src(hlsSource);
+        }
       }
       state.visible = true;
-      if (!document.hidden) state.player.play().catch(() => {});
+      if (!document.hidden && !state.pausedByUser) state.player.play().catch(() => {});
     }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => {
-        if (isIntersecting && windowsSpotlight() && target.closest('.feature-stage') && !videoStates.has(target._video)) return;
         if (isIntersecting) startVisibleVideo(target._video);
         else {
           const state = videoStates.get(target._video);
@@ -1973,10 +1987,19 @@ html.is-android body > .dock {
         observer.observe(container);
       }
     });
+    if (windowsSpotlight()) {
+      const featured = document.getElementById('animation-video-1');
+      if (featured) {
+        requestAnimationFrame(() => {
+          const bounds = featured.closest('.video-card').getBoundingClientRect();
+          if (bounds.height > 0 && bounds.bottom > 0 && bounds.top < innerHeight) startVisibleVideo(featured);
+        });
+      }
+    }
     document.addEventListener('visibilitychange', () => {
-      videoStates.forEach(({ player, visible }) => {
+      videoStates.forEach(({ player, visible, pausedByUser }) => {
         if (document.hidden) { player.pause(); player.muted(true); }
-        else if (visible) player.play().catch(() => {});
+        else if (visible && !pausedByUser) player.play().catch(() => {});
       });
     });
   </script>
@@ -2377,6 +2400,19 @@ html.is-android body > .dock {
       const shuffle = (a) => { a = [...new Set(a)]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
       const isAndroid = document.documentElement.classList.contains('is-android');
       const hover = !isAndroid && window.matchMedia('(hover: hover)').matches;
+      // High-saturation clips, selected from sampled frames in the gallery's MP4s.
+      const colorfulVideos = new Set([
+        'reg (2).mp4', 'trrtrr.mp4', 'reg (3).mp4', 'upscaled2.mp4', 'reg (1).mp4',
+        'nnew.mp4', 'iiii.mp4', 'morph_07.mp4', 'ythjytj.mp4', 'yuktyku.mp4',
+        'sharpener.mp4', 'uiluluili.mp4', 'ergerge.mp4', 'preview (5).mp4', 'fin.mp4',
+        'fin (1).mp4', '10fps.mp4', 'tjtyj.mp4', 'www.mp4', 'new2.mp4'
+      ]);
+      function galleryOrder(files) {
+        const shuffled = shuffle(files);
+        if (previewDir === DIR) return shuffled;
+        const featured = new Set(shuffled.filter(name => colorfulVideos.has(name)).slice(0, 12));
+        return [...featured, ...shuffled.filter(name => !featured.has(name))];
+      }
       let layer = null, owner = null;
       const close = () => { if (layer) layer.remove(); if (owner) owner.classList.remove('is-zoomed'); layer = owner = null; };
       const open = (p) => {
@@ -2499,8 +2535,8 @@ html.is-android body > .dock {
         return [...html.matchAll(/href="([^"?#\/]+)"/g)].map(m => decodeURIComponent(m[1]));
       };
       (location.protocol.startsWith('http') && local ? fromLocalServer().catch(fromGitHub) : fromGitHub())
-        .then(list => shuffle(local ? list.concat(FALLBACK) : list).forEach(add))
-        .catch(() => shuffle(FALLBACK.slice()).forEach(add));
+        .then(list => galleryOrder(local ? list.concat(FALLBACK) : list).forEach(add))
+        .catch(() => galleryOrder(FALLBACK).forEach(add));
     })();
   </script>
   <script>
