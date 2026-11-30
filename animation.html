@@ -1908,6 +1908,38 @@ html.is-android body > .dock {
 
   <script>
     const videoStates = new Map();
+    let hoveredStageSound = null;
+    let stageSoundUnlocked = navigator.userActivation?.hasBeenActive === true;
+
+    function trackWindowsStageSound(host, setAudible) {
+      function enter() {
+        if (hoveredStageSound === setAudible) return;
+        hoveredStageSound?.(false);
+        hoveredStageSound = setAudible;
+        setAudible(stageSoundUnlocked && !document.hidden);
+      }
+      function enterWithMouse(event) {
+        if (event.pointerType === 'mouse') enter();
+      }
+      host.addEventListener('pointerenter', enterWithMouse);
+      host.addEventListener('pointermove', enterWithMouse);
+      host.addEventListener('pointerleave', (event) => {
+        if (event.pointerType !== 'mouse' || hoveredStageSound !== setAudible) return;
+        hoveredStageSound = null;
+        setAudible(false);
+      });
+      if (host.matches(':hover')) enter();
+    }
+
+    if (document.documentElement.classList.contains('is-windows')) {
+      function unlockStageSound() {
+        stageSoundUnlocked = true;
+        hoveredStageSound?.(!document.hidden);
+      }
+      document.addEventListener('pointerdown', unlockStageSound, { capture: true, once: true });
+      document.addEventListener('keydown', unlockStageSound, { capture: true, once: true });
+      document.addEventListener('visibilitychange', () => hoveredStageSound?.(stageSoundUnlocked && !document.hidden));
+    }
     function startVisibleVideo(element) {
       let state = videoStates.get(element);
       if (!state) {
@@ -1930,6 +1962,7 @@ html.is-android body > .dock {
         videoStates.set(element, state);
         const wrapper = player.el();
         if (inWindowsStage) {
+          trackWindowsStageSound(wrapper, audible => player.muted(!audible));
           wrapper.addEventListener('click', (event) => {
             if (event.target.closest('.vjs-control-bar, .play-overlay')) return;
             if (player.paused()) {
@@ -1944,7 +1977,7 @@ html.is-android body > .dock {
         wrapper.addEventListener('pointermove', (event) => {
           if (event.pointerType !== 'mouse') return;
           wrapper.classList.add('timeline-hover');
-          if (!player.paused() && (!inWindowsStage || navigator.userActivation?.hasBeenActive)) player.muted(false);
+          if (!inWindowsStage && !player.paused()) player.muted(false);
         });
         wrapper.addEventListener('pointerleave', (event) => {
           if (event.pointerType !== 'mouse') return;
@@ -2049,7 +2082,22 @@ html.is-android body > .dock {
         f.referrerPolicy = 'strict-origin-when-cross-origin';
         f.allowFullscreen = !document.documentElement.classList.contains('is-android');
         box.innerHTML = '';
-        box.appendChild(f);
+        if (windowsSpotlight() && box.closest('.feature-stage')) {
+          const origin = 'https://www.youtube-nocookie.com';
+          const src = new URL(f.src);
+          src.searchParams.set('enablejsapi', '1');
+          src.searchParams.set('origin', location.origin);
+          src.searchParams.set('mute', stageSoundUnlocked && box.matches(':hover') ? '0' : '1');
+          f.src = src.href;
+          const setAudible = audible => f.contentWindow?.postMessage(JSON.stringify({
+            event: 'command', func: audible ? 'unMute' : 'mute', args: []
+          }), origin);
+          f.addEventListener('load', () => setAudible(hoveredStageSound === setAudible && stageSoundUnlocked && !document.hidden));
+          box.appendChild(f);
+          trackWindowsStageSound(box, setAudible);
+        } else {
+          box.appendChild(f);
+        }
       });
     });
   </script>
