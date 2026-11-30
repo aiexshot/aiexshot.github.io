@@ -1355,7 +1355,7 @@ html.is-android body > .dock {
             </article>
             <article class="video-card">
               <div class="video-card-player">
-                <video id="animation-video-3" class="video-js" controls muted loop playsinline preload="none" poster="https://image.mux.com/pwlXqMeItYF9vZIceD9IYRw00z9QmRZzFJAIiWtpZ8M8/thumbnail.jpg?width=1920">
+                <video id="animation-video-3" data-stage-caption="Motion Capture / Animation" class="video-js" controls muted loop playsinline preload="none" poster="https://image.mux.com/pwlXqMeItYF9vZIceD9IYRw00z9QmRZzFJAIiWtpZ8M8/thumbnail.jpg?width=1920">
                   <source data-src="https://stream.mux.com/pwlXqMeItYF9vZIceD9IYRw00z9QmRZzFJAIiWtpZ8M8.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
                 </video>
               </div>
@@ -1955,7 +1955,8 @@ html.is-android body > .dock {
         const isFeatured = card === featured;
         if (!isFeatured && smallIndex++ < 3) card.classList.add('windows-stage-wide');
         const realtime = Boolean(card.closest('#unreal-col'));
-        const title = isFeatured ? 'Character Animation' : realtime ? 'Real-Time' : 'Animation';
+        const title = card.querySelector('[data-stage-caption]')?.dataset.stageCaption
+          ?? (isFeatured ? 'Character Animation' : realtime ? 'Motion Capture / Animation' : 'Animation');
         const caption = document.createElement('div');
         caption.className = 'windows-stage-caption';
         caption.textContent = title;
