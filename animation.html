@@ -1046,6 +1046,8 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
 .rig-lightbox .rig-lb-close:hover { background: #d1fe17; color: #0a0a0b; }
 </style>
 <style id="windows-assets-panels">
+.windows-stage-rail, .windows-stage-reel { display: contents; }
+.windows-stage-caption, .windows-stage-play { display: none; }
 @media (min-width: 1101px) {
   html.is-windows main.animation-grid-page {
     --panel-width: calc(((100% - 40px) * .65 - 82.67px) / 1.5 + 48px);
@@ -1056,12 +1058,72 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
   }
   html.is-windows main.animation-grid-page > * { grid-column: 1 / -1; }
   html.is-windows .animation-grid-page .feature-stage {
-    grid-template-columns:
-      calc((100% * .65 - 2 * var(--s) - 40px) * .86)
-      repeat(2, calc(2 * var(--s) * .86 + 8px)) !important;
-    column-gap: 10px !important;
+    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr) !important;
+    width: calc(100% - 28px) !important;
+    column-gap: 9px !important;
   }
-  html.is-windows .animation-grid-page .feature-stage .stage-scroll { gap: 8px !important; }
+  html.is-windows .feature-stage .windows-stage-rail {
+    display: block; position: relative; min-width: 0; min-height: 0; align-self: stretch;
+  }
+  html.is-windows .feature-stage .windows-stage-reel {
+    display: grid; position: absolute; inset: 0;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: calc((100% - 8px) / 2);
+    gap: 8px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    overscroll-behavior-y: contain;
+  }
+  html.is-windows .feature-stage .stage-col,
+  html.is-windows .feature-stage .stage-scroll { display: contents !important; }
+  html.is-windows #animation-title,
+  html.is-windows .feature-stage .stage-label,
+  html.is-windows .feature-stage .side-arrow,
+  html.is-windows .feature-stage .play-overlay,
+  html.is-windows .feature-stage .yt-facade .yt-play { display: none !important; }
+  html.is-windows .feature-stage .video-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 11px;
+    translate: none !important;
+  }
+  html.is-windows .feature-stage > .video-card { aspect-ratio: 1.83; }
+  html.is-windows .windows-stage-reel .video-card { grid-column: span 3; }
+  html.is-windows .windows-stage-reel .windows-stage-wide { grid-column: span 4; }
+  html.is-windows .feature-stage .video-card-player {
+    width: 100%; height: 100%; aspect-ratio: auto; margin: 0;
+    border-radius: inherit !important; transform: none !important; box-shadow: none !important;
+  }
+  html.is-windows .feature-stage video,
+  html.is-windows .feature-stage .yt-facade img { object-fit: cover; }
+  html.is-windows .feature-stage .windows-stage-caption {
+    display: grid; gap: 2px;
+    position: absolute; inset: auto 0 0;
+    padding: 26px 42px 9px 12px;
+    background: linear-gradient(transparent, rgba(8,10,12,.88));
+    color: #fff; font: 600 14px/1.2 Inter, Arial, sans-serif;
+    pointer-events: none;
+  }
+  html.is-windows .feature-stage > .video-card .windows-stage-caption { padding: 30px 16px 13px; font-size: 18px; }
+  html.is-windows .feature-stage .windows-stage-caption small { color: #ddd; font-size: 11px; font-weight: 400; }
+  html.is-windows .feature-stage .windows-stage-play,
+  html.is-windows .feature-stage .yt-facade::after {
+    display: grid; place-items: center;
+    position: absolute; right: 10px; bottom: 10px;
+    width: 31px; height: 31px; padding: 0;
+    border: 1px solid rgba(255,255,255,.7); border-radius: 50%;
+    background: rgba(15,18,23,.6);
+    color: #fff; font: 14px/1 Arial, sans-serif;
+  }
+  html.is-windows .feature-stage .yt-facade::after { content: "\25B6"; }
+  html.is-windows .feature-stage .windows-stage-play { cursor: pointer; }
+  html.is-windows .feature-stage video::-webkit-media-controls { display: none !important; }
+  html.is-windows .feature-stage .windows-stage-play:hover { background: rgba(15,18,23,.95); }
+  html.is-windows .feature-stage > .video-card .windows-stage-play {
+    width: 54px; height: 54px; top: 50%; left: 50%; right: auto; bottom: auto;
+    translate: -50% -50%; font-size: 22px;
+  }
   html.is-windows main.animation-grid-page::after { display: none; }
   html.is-windows main.animation-grid-page > #gallery.video-section,
   html.is-windows main.animation-grid-page > #rig.video-section {
@@ -1771,6 +1833,67 @@ html.is-android body > .dock {
     }
   </script>
   <script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
+  <script>
+    const windowsSpotlight = () => document.documentElement.classList.contains('is-windows')
+      && window.matchMedia('(min-width: 1101px)').matches;
+    if (document.documentElement.classList.contains('is-windows')) {
+      const stage = document.querySelector('.feature-stage');
+      const reel = document.createElement('div');
+      reel.className = 'windows-stage-reel';
+      reel.tabIndex = 0;
+      reel.setAttribute('aria-label', 'Animation and Real-Time videos');
+      const groups = [...stage.querySelectorAll('.stage-col')];
+      const rail = document.createElement('div');
+      rail.className = 'windows-stage-rail';
+      rail.append(reel);
+      stage.append(rail);
+      reel.append(...groups);
+
+      const featured = stage.querySelector(':scope > .video-card');
+      let smallIndex = 0;
+      for (const card of stage.querySelectorAll('.video-card')) {
+        const isFeatured = card === featured;
+        if (!isFeatured && smallIndex++ < 3) card.classList.add('windows-stage-wide');
+        const realtime = Boolean(card.closest('#unreal-col'));
+        const title = isFeatured ? 'Character Animation' : realtime ? 'Real-Time' : 'Animation';
+        const caption = document.createElement('div');
+        caption.className = 'windows-stage-caption';
+        caption.textContent = title;
+        if (isFeatured) {
+          const category = document.createElement('small');
+          category.textContent = 'Animation / 3D';
+          caption.append(category);
+        }
+        card.append(caption);
+
+        const video = card.querySelector('video');
+        if (!video) continue;
+        const play = document.createElement('button');
+        play.type = 'button';
+        play.className = 'windows-stage-play';
+        function updatePlay(playing) {
+          play.textContent = playing ? '\u23F8' : '\u25B6';
+          play.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + title);
+        }
+        updatePlay(false);
+        card.append(play);
+        play.addEventListener('click', () => {
+          const player = videoStates.get(video)?.player;
+          if (player && !player.paused()) {
+            player.pause();
+            return;
+          }
+          if (!window.videojs) return;
+          startVisibleVideo(video);
+          const current = videoStates.get(video)?.player;
+          if (!current || player) return;
+          current.on('play', () => updatePlay(true));
+          current.on('pause', () => updatePlay(false));
+          updatePlay(!current.paused());
+        });
+      }
+    }
+  </script>
 
 
 
@@ -1834,6 +1957,7 @@ html.is-android body > .dock {
     }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting && windowsSpotlight() && target.closest('.feature-stage') && !videoStates.has(target._video)) return;
         if (isIntersecting) startVisibleVideo(target._video);
         else {
           const state = videoStates.get(target._video);
@@ -2139,7 +2263,7 @@ html.is-android body > .dock {
       let slot = 0, visible = true, busy = false;
       const isEmpty = (c) => !!c.querySelector('.empty-video-slot');
       const swap = () => {
-        if (busy || !visible || document.hidden || document.querySelector('.stage-zoom') || !window.matchMedia('(min-width: 1101px)').matches) return;
+        if (windowsSpotlight() || busy || !visible || document.hidden || document.querySelector('.stage-zoom') || !window.matchMedia('(min-width: 1101px)').matches) return;
         const smalls = [...col.children].filter(c => c.classList.contains('video-card'));
         const pool = smalls.filter(c => !isEmpty(c));
         if (!pool.length) return;
@@ -2539,7 +2663,7 @@ html.is-android body > .dock {
       };
       document.querySelectorAll('#anim-col .stage-scroll, #unreal-col .stage-scroll').forEach(sc => {
         sc.addEventListener('pointerover', e => {
-          if (e.pointerType !== 'mouse') return;
+          if (windowsSpotlight() || e.pointerType !== 'mouse') return;
           const c = e.target.closest('.video-card');
           if (c && sc.contains(c)) open(c);
         });

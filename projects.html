@@ -2091,19 +2091,20 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   </script>
   <script>
     // Collaborations: Mux (HLS) players stream through Video.js, like the Home page players
+    const collabPreviewResolution = /Windows/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent) ? '360p' : '480p';
+    const withRes = (u, r) => u.replace(/min_resolution=\d+p/, 'min_resolution=' + r).replace(/max_resolution=\d+p/, 'max_resolution=' + r);
     document.querySelectorAll('video.collab-hls[data-hls]').forEach(v => {
       if (!window.videojs) return;
       const p = videojs(v, { autoplay: false, muted: true, loop: true, preload: 'none', controls: false, bigPlayButton: false,
                              loadingSpinner: false, errorDisplay: false, textTrackSettings: false });
-      p.src({ src: v.dataset.hls, type: 'application/x-mpegURL' });
+      p.src({ src: withRes(v.dataset.hls, collabPreviewResolution), type: 'application/x-mpegURL' });
       v._vjs = p;
     });
   </script>
   <script>
-    // Collaborations: players stream at 480p; the one under the cursor switches to 540p
-    // (keeping its position) and goes back to 480p when the cursor leaves.
+    // The player under the cursor switches to 540p
+    // and returns to the preview resolution when the cursor leaves, keeping its position.
     (() => {
-      const withRes = (u, r) => u.replace(/min_resolution=\d+p/, 'min_resolution=' + r).replace(/max_resolution=\d+p/, 'max_resolution=' + r);
       const setRes = (p, base, r) => {
         const src = withRes(base, r);
         if (p._res === r) return;
@@ -2127,10 +2128,10 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
         const wrap = box.querySelector('.video-js');
         const p = (el && el._vjs) || (window.videojs && videojs.getPlayer && wrap && videojs.getPlayer(wrap.id || wrap));
         if (!p || !base) return;
-        p._res = '480p';
+        p._res = collabPreviewResolution;
         let timer;
         box.addEventListener('pointerenter', () => { clearTimeout(timer); timer = setTimeout(() => setRes(p, base, '540p'), 150); });
-        box.addEventListener('pointerleave', () => { clearTimeout(timer); timer = setTimeout(() => setRes(p, base, '480p'), 300); });
+        box.addEventListener('pointerleave', () => { clearTimeout(timer); timer = setTimeout(() => setRes(p, base, collabPreviewResolution), 300); });
       });
     })();
   </script>
