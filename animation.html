@@ -2654,6 +2654,16 @@ html.is-android body > .dock {
       const zoomDir = 'images/for_animation_page_47/';
       const staticZoomDir = 'images/for_animation_page_stills_75/';
       const smallMediaDir = 'images/for_animation_page_60/';
+      const largerHoverMedia = new Set([
+        "ythjytj.mp4", "www.mp4", "nnew.mp4", "reg (1).mp4", "iiiii-ezgif.com-resize_2.gif",
+        "rgrthjtyj.gif", "rrrrr.gif", "eeee.gif", "013c4faf-537e-44bd-ad00-893803a8ea25.mp4", "p3-ezgif.com-resize.gif",
+        "a4.gif", "rgrth.gif", "kim.gif", "a1.mp4", "erg.gif",
+        "tykyu.gif", "sam_c2_01.mp4", "wind3.gif", "rttt.gif", "reg (3).mp4",
+        "rgth.gif", "p2.mp4", "go.mp4", "dragon_solzi3.gif", "tyjutyjyu.mp4",
+        "pipo-ezgif.com-resize.gif", "regfreg.gif", "c4.mp4", "iltuil.mp4", "rgergre.mp4",
+        "rthyj.gif", "rh.mp4", "rg.mp4", "a5 (1).png", "wan_native_00002.mp4",
+        "alxandra_strae_peste.gif", "image (16).webp", "tgy14.gif"
+      ]);
       const smallGalleryMedia = new Set([
         "a1.mp4", "a3 (1).png", "a3.png", "a4.gif", "a5 (1).png",
         "aiko.gif", "alxandra_strae_peste.gif", "baby.gif", "cera.gif", "dragon_solzi3.gif",
@@ -2802,7 +2812,8 @@ html.is-android body > .dock {
         const r = p.getBoundingClientRect();
         const vw = innerWidth, vh = innerHeight, pad = 12;
         const zoomSrc = p.dataset.zoomSrc;
-        let w = r.width * (zoomSrc ? 2.8 : 1.9), h = w * nh / nw;
+        const hoverScale = (zoomSrc ? 2.8 : 1.9) * (p.dataset.largerHover === "1" ? 1.2 : 1);
+        let w = r.width * hoverScale, h = w * nh / nw;
         const maxH = vh - 2 * pad - 60, maxW = vw - 2 * pad;
         if (h > maxH) { h = maxH; w = h * nw / nh; }
         if (w > maxW) { w = maxW; h = w * nh / nw; }
@@ -2854,6 +2865,7 @@ html.is-android body > .dock {
         seen.add(name);
         const fig = document.createElement('figure');
         fig.className = 'pin';
+        if (optimizeGallery && largerHoverMedia.has(name)) fig.dataset.largerHover = '1';
         const aspect = windowsSpotlight() ? rnd(1.15, 1.65) : rnd(0.55, 1.05);
         fig.style.setProperty('--ar', aspect.toFixed(3));
         const useLargerThumbnail = optimizeGallery && smallGalleryMedia.has(name);
