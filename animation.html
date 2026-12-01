@@ -2655,14 +2655,14 @@ html.is-android body > .dock {
       const staticZoomDir = 'images/for_animation_page_stills_75/';
       const smallMediaDir = 'images/for_animation_page_60/';
       const largerHoverMedia = new Set([
-        "ythjytj.mp4", "www.mp4", "nnew.mp4", "reg (1).mp4", "iiiii-ezgif.com-resize_2.gif",
+        "ythjytj.mp4", "www.mp4", "nnew.mp4", "reg (1).mp4", "reg (2).mp4", "iiiii-ezgif.com-resize_2.gif",
         "rgrthjtyj.gif", "rrrrr.gif", "eeee.gif", "013c4faf-537e-44bd-ad00-893803a8ea25.mp4", "p3-ezgif.com-resize.gif",
         "a4.gif", "rgrth.gif", "kim.gif", "a1.mp4", "erg.gif",
         "tykyu.gif", "sam_c2_01.mp4", "wind3.gif", "rttt.gif", "reg (3).mp4",
         "rgth.gif", "p2.mp4", "go.mp4", "dragon_solzi3.gif", "tyjutyjyu.mp4",
         "pipo-ezgif.com-resize.gif", "regfreg.gif", "c4.mp4", "iltuil.mp4", "rgergre.mp4",
         "rthyj.gif", "rh.mp4", "rg.mp4", "a5 (1).png", "wan_native_00002.mp4",
-        "alxandra_strae_peste.gif", "image (16).webp", "tgy14.gif"
+        "alxandra_strae_peste.gif", "image (16).webp", "tgy14.gif", "tgy4.gif"
       ]);
       const smallGalleryMedia = new Set([
         "a1.mp4", "a3 (1).png", "a3.png", "a4.gif", "a5 (1).png",
@@ -2877,7 +2877,9 @@ html.is-android body > .dock {
         const filename = encodeURIComponent(name);
         if (optimizeGallery) {
           fig.dataset.originalSrc = DIR + filename;
-          const enlargedDir = isAnimated ? (useLargerThumbnail ? smallMediaDir : zoomDir) : staticZoomDir;
+          const useOriginalForHover = largerHoverMedia.has(name) && name !== 'tgy4.gif';
+          const enlargedDir = useOriginalForHover ? 'images/for_animation_page_hover_100/'
+            : isAnimated ? (useLargerThumbnail ? smallMediaDir : zoomDir) : staticZoomDir;
           fig.dataset.zoomSrc = enlargedDir + filename;
         }
         const src = (useLargerThumbnail ? smallMediaDir : previewDir) + filename;
