@@ -67,7 +67,7 @@
   const overlays = new WeakMap();
   const stoppedTicks = new WeakMap();
 
-  const skip = (v) => v.classList.contains('logo-anim') || v.closest('.site-logo, #container') || v.dataset.swapping === '1';  // swapping = quality switch in progress
+  const skip = (v) => v.classList.contains('logo-anim') || v.closest('.site-logo, #container') || v.dataset.previewIdle === '1' || v.dataset.swapping === '1';  // swapping = quality switch in progress
 
   function overlayFor(v) {
     let btn = overlays.get(v);

@@ -1046,6 +1046,17 @@ body > div.rig-lightbox.rig-lightbox { position: fixed !important; inset: 0 !imp
 .rig-lightbox .rig-lb-close:hover { background: #d1fe17; color: #0a0a0b; }
 </style>
 <style id="windows-assets-panels">
+#gallery .pin .gallery-motion-preview:is(img, video) { opacity: 0; pointer-events: none; }
+#gallery .pin .gallery-motion-preview.is-playing { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  #gallery .pin.gallery-static-active > img { animation: gallery-still-drift 3s ease-in-out both; }
+}
+@keyframes gallery-still-drift {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.075; }
+}
+.gallery-load-more { display: block; margin: 20px auto 4px; padding: 8px 16px; border: 1px solid #535962; border-radius: 999px; background: #101318; color: #fff; cursor: pointer; }
+.gallery-load-more[hidden] { display: none; }
 html.is-windows body > #cv-top-banner {
   position: sticky !important; top: 0; left: auto; transform: none;
   width: 100%; height: 44px; margin: 0;
@@ -1056,7 +1067,7 @@ html.is-windows body > #cv-top-banner {
 html.is-windows body:has(> #cv-top-banner) > #container { top: 44px !important; }
 html.is-windows:has(#cv-top-banner) { scroll-padding-top: 96px; }
 .windows-stage-rail, .windows-stage-reel { display: contents; }
-.windows-stage-caption { display: none; }
+.windows-stage-caption, .windows-stage-promote { display: none; }
 .windows-assets-intro, .windows-assets-section-head { display: none; }
 @media (min-width: 1101px) {
   html.is-windows main.animation-grid-page {
@@ -1155,6 +1166,12 @@ html.is-windows:has(#cv-top-banner) { scroll-padding-top: 96px; }
   html.is-windows .feature-stage > .video-card > .video-card-player { position: absolute; inset: 0; }
   html.is-windows .windows-stage-reel .video-card { grid-column: span 3; }
   html.is-windows .windows-stage-reel .windows-stage-wide { grid-column: span 4; }
+  html.is-windows .windows-stage-reel .windows-stage-promote {
+    display: block; position: absolute; inset: 0; z-index: 4;
+    width: 100%; height: 100%; border: 0; padding: 0;
+    background: transparent; cursor: pointer;
+  }
+  html.is-windows .windows-stage-promote:focus-visible { outline: 2px solid #d1fe17; outline-offset: -3px; }
   html.is-windows .feature-stage .video-card-player {
     width: 100%; height: 100%; aspect-ratio: auto; margin: 0;
     border-radius: inherit !important; transform: none !important; box-shadow: none !important;
@@ -1252,7 +1269,7 @@ html.is-android .video-section > .assets-section-meta { padding: 0 12px 12px; }
 html.is-android .animation-grid-page .video-card:hover .video-card-player,
 html.is-android #gallery .pin:hover { transform: none !important; }
 html.is-android body > .pin-zoom { position: fixed !important; pointer-events: auto; z-index: 9999; }
-body > .pin-zoom.is-full-resolution { position: fixed !important; z-index: 9999; }
+body > .pin-zoom.is-expanded-preview { position: fixed !important; z-index: 9999; }
 html.is-android main.animation-grid-page > #gallery.video-section,
 html.is-android main.animation-grid-page > #rig.video-section {
   float: none; width: auto !important; margin: 24px 0 0 !important; padding: 0 !important;
@@ -1966,6 +1983,13 @@ html.is-android body > .dock {
           caption.append(category);
         }
         card.append(caption);
+        if (card.querySelector('.yt-player')) {
+          const promote = document.createElement('button');
+          promote.className = 'windows-stage-promote';
+          promote.type = 'button';
+          promote.setAttribute('aria-label', 'Show ' + title + ' in the large player');
+          card.append(promote);
+        }
 
       }
     }
@@ -2030,15 +2054,51 @@ html.is-android body > .dock {
       document.addEventListener('keydown', unlockStageSound, { capture: true, once: true });
       document.addEventListener('visibilitychange', () => hoveredStageSound?.(stageSoundUnlocked && !document.hidden));
     }
+    function isWindowsFeaturedVideo(element) {
+      return Boolean(element.closest('.feature-stage > .video-card'));
+    }
+
+    function setWindowsStageSource(element, state) {
+      const featured = isWindowsFeaturedVideo(element);
+      const resolution = featured ? '480p' : '360p';
+      if (state.resolution === resolution) return;
+      const { player } = state;
+      const time = state.resolution ? player.currentTime() || 0 : 0;
+      state.resolution = resolution;
+      const sourceChange = (state.sourceChange || 0) + 1;
+      state.sourceChange = sourceChange;
+      const url = new URL(state.baseUrl);
+      url.searchParams.set('min_resolution', resolution);
+      url.searchParams.set('max_resolution', resolution);
+      const hls = { src: url.href, type: 'application/x-mpegURL' };
+
+      if (time > 0) {
+        player.one('loadedmetadata', () => {
+          if (state.sourceChange !== sourceChange) return;
+          const duration = player.duration();
+          player.currentTime(Number.isFinite(duration) ? Math.min(time, duration) : time);
+        });
+      }
+      if (featured && element.id === 'animation-video-1') {
+        player.one('error', () => {
+          if (state.sourceChange !== sourceChange) return;
+          player.error(null);
+          player.src(hls);
+          if (state.visible && !state.pausedByUser && !document.hidden) player.play().catch(() => {});
+        });
+        player.src({ src: 'images/assets-animation-featured-480p.mp4', type: 'video/mp4' });
+      } else {
+        player.src(hls);
+      }
+    }
     function startVisibleVideo(element) {
       let state = videoStates.get(element);
       if (!state) {
         const source = element.querySelector('source[data-src]');
         if (!source) return;
         const inWindowsStage = windowsSpotlight() && Boolean(element.closest('.feature-stage'));
-        const featuredOnWindows = inWindowsStage && element.id === 'animation-video-1';
-        const url = new URL(source.dataset.src);
-        if (featuredOnWindows) url.searchParams.delete('min_resolution');
+        const featuredOnWindows = inWindowsStage && isWindowsFeaturedVideo(element);
+        const baseUrl = source.dataset.src;
         source.remove();
         const player = videojs(element, {
           autoplay: featuredOnWindows ? 'muted' : false, muted: true,
@@ -2048,7 +2108,7 @@ html.is-android body > .dock {
           bigPlayButton: false,
           controlBar: { children: ['progressControl'] }
         });
-        state = { player, visible: true };
+        state = { player, visible: true, baseUrl };
         videoStates.set(element, state);
         const wrapper = player.el();
         if (inWindowsStage) {
@@ -2078,21 +2138,52 @@ html.is-android body > .dock {
           if (!state.visible || document.hidden) player.pause();
           else state.pausedByUser = false;
         });
-        const hlsSource = { src: url.href, type: 'application/x-mpegURL' };
-        if (featuredOnWindows) {
-          player.one('error', () => {
-            player.error(null);
-            player.src(hlsSource);
-            if (state.visible && !document.hidden) player.play().catch(() => {});
-          });
-          player.src({ src: 'images/assets-animation-featured-480p.mp4', type: 'video/mp4' });
-        } else {
-          player.src(hlsSource);
-        }
+        if (inWindowsStage) setWindowsStageSource(element, state);
+        else player.src({ src: baseUrl, type: 'application/x-mpegURL' });
       }
       state.visible = true;
       if (!document.hidden && !state.pausedByUser) state.player.play().catch(() => {});
     }
+    function swapWindowsStageCard(event) {
+      if (!windowsSpotlight() || event.target.closest('.vjs-control-bar')) return;
+      const stage = event.currentTarget;
+      const selected = event.target.closest('.windows-stage-reel .video-card');
+      const featured = stage.querySelector(':scope > .video-card');
+      if (!selected || !featured) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      const group = selected.parentElement;
+      const next = selected.nextSibling;
+      const wide = selected.classList.contains('windows-stage-wide');
+      const intro = featured.querySelector('.windows-assets-intro');
+      selected.classList.remove('windows-stage-wide');
+      featured.classList.toggle('windows-stage-wide', wide);
+      // moveBefore preserves the state of supported iframe and video elements.
+      if (stage.moveBefore) {
+        stage.moveBefore(selected, featured);
+        group.moveBefore(featured, next);
+      } else {
+        stage.insertBefore(selected, featured);
+        group.insertBefore(featured, next);
+      }
+      if (intro) selected.prepend(intro);
+
+      for (const card of [selected, featured]) {
+        const video = card.querySelector('.video-card-player')?._video;
+        if (!video) continue;
+        const state = videoStates.get(video);
+        if (state) {
+          state.pausedByUser = false;
+          state.visible = true;
+          setWindowsStageSource(video, state);
+        }
+        startVisibleVideo(video);
+      }
+    }
+
+    document.querySelector('.feature-stage')?.addEventListener('click', swapWindowsStageCard, true);
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => {
         if (isIntersecting) startVisibleVideo(target._video);
@@ -2154,41 +2245,72 @@ html.is-android body > .dock {
     })();
   </script>
   <script>
-    // YouTube players: show the thumbnail first, load the real player on click.
+    // Stage videos on Windows autoplay when visible. Elsewhere YouTube loads on click.
     // When the page is opened straight from a folder (file://), YouTube refuses to embed (error 153),
     // so in that case the video opens on YouTube in a new tab instead.
     document.querySelectorAll('.yt-player[data-yt]').forEach((box) => {
       const id = box.dataset.yt;
-      box.querySelector('.yt-facade').addEventListener('click', () => {
+      const autoStage = windowsSpotlight() && Boolean(box.closest('.feature-stage')) && location.protocol !== 'file:';
+      const button = box.querySelector('.yt-facade');
+      let frame = null;
+      let visible = false;
+      const origin = 'https://www.youtube-nocookie.com';
+      const command = func => frame?.contentWindow?.postMessage(JSON.stringify({
+        event: 'command', func, args: []
+      }), origin);
+      const syncPlayback = () => command(visible && !document.hidden ? 'playVideo' : 'pauseVideo');
+
+      function loadPlayer() {
+        if (frame) return;
         if (location.protocol === 'file:') {
           window.open('https://www.youtube.com/watch?v=' + id, '_blank', 'noopener');
           return;
         }
-        const f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&vq=hd1080';
-        if (document.documentElement.classList.contains('is-android')) f.src += '&fs=0';
-        f.title = 'YouTube video';
-        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        f.referrerPolicy = 'strict-origin-when-cross-origin';
-        f.allowFullscreen = !document.documentElement.classList.contains('is-android');
-        box.innerHTML = '';
-        if (windowsSpotlight() && box.closest('.feature-stage')) {
-          const origin = 'https://www.youtube-nocookie.com';
-          const src = new URL(f.src);
+        frame = document.createElement('iframe');
+        const src = new URL(origin + '/embed/' + id);
+        src.searchParams.set('rel', '0');
+        src.searchParams.set('autoplay', '1');
+        if (autoStage) {
           src.searchParams.set('enablejsapi', '1');
           src.searchParams.set('origin', location.origin);
-          src.searchParams.set('mute', stageSoundUnlocked && box.matches(':hover') ? '0' : '1');
-          f.src = src.href;
-          const setAudible = audible => f.contentWindow?.postMessage(JSON.stringify({
-            event: 'command', func: audible ? 'unMute' : 'mute', args: []
-          }), origin);
-          f.addEventListener('load', () => setAudible(hoveredStageSound === setAudible && stageSoundUnlocked && !document.hidden));
-          box.appendChild(f);
-          trackWindowsStageSound(box, setAudible);
+          src.searchParams.set('mute', '1');
+          src.searchParams.set('loop', '1');
+          src.searchParams.set('playlist', id);
+          src.searchParams.set('playsinline', '1');
         } else {
-          box.appendChild(f);
+          src.searchParams.set('vq', 'hd1080');
         }
-      });
+        const android = document.documentElement.classList.contains('is-android');
+        if (android) src.searchParams.set('fs', '0');
+        frame.src = src.href;
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.allowFullscreen = !android;
+        box.replaceChildren(frame);
+
+        if (autoStage) {
+          const setAudible = audible => command(audible ? 'unMute' : 'mute');
+          trackWindowsStageSound(box, setAudible);
+          frame.addEventListener('load', () => {
+            setAudible(hoveredStageSound === setAudible && stageSoundUnlocked && !document.hidden);
+            syncPlayback();
+          });
+        }
+      }
+
+      button.addEventListener('click', loadPlayer);
+      if (autoStage) {
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible && !document.hidden) loadPlayer();
+          syncPlayback();
+        }).observe(box);
+        document.addEventListener('visibilitychange', () => {
+          if (visible && !document.hidden) loadPlayer();
+          syncPlayback();
+        });
+      }
     });
   </script>
   <script>
@@ -2528,7 +2650,28 @@ html.is-android body > .dock {
       if (!grid) return;
       const DIR = 'images/for_animation_page/';
       const previewDir = /Windows/i.test(navigator.userAgent) && !document.documentElement.classList.contains('is-android')
-        ? 'images/for_animation_page_47/' : DIR;
+        ? 'images/for_animation_page_29/' : DIR;
+      const zoomDir = 'images/for_animation_page_47/';
+      const staticZoomDir = 'images/for_animation_page_stills_75/';
+      const smallMediaDir = 'images/for_animation_page_60/';
+      const smallGalleryMedia = new Set([
+        "a1.mp4", "a3 (1).png", "a3.png", "a4.gif", "a5 (1).png",
+        "aiko.gif", "alxandra_strae_peste.gif", "baby.gif", "cera.gif", "dragon_solzi3.gif",
+        "e2.gif", "eeee.gif", "eferg.gif", "erg.gif", "erg.mp4",
+        "fregf.gif", "gergerg.gif", "iiiii-ezgif.com-resize_2.gif", "image (11).jpg", "image (12).webp",
+        "image (13).webp", "image (14).webp", "image (15).webp", "image (16).webp", "image (17).webp",
+        "image (18).webp", "image (19).webp", "image (2).webp", "image (3).jpg", "image (4).webp",
+        "image.jpg", "image.webp", "jo2.mp4", "kev1.mp4", "kim.gif",
+        "knee_bending.gif", "leg.gif", "mermaid_center_tail1.gif", "mermaid_left_tail.gif", "mermaid_right_tail5.gif",
+        "neck.gif", "p2.mp4", "p3-ezgif.com-resize.gif", "pingvin.gif", "pipo-ezgif.com-resize.gif",
+        "pipo.gif", "reg.gif", "regfreg.gif", "Result_00052__1.png", "rg.mp4",
+        "rgethtr.gif", "rgrth.gif", "rgrthjtyj.gif", "rgth.gif", "rrrrr.gif",
+        "rthyj.gif", "sam.gif", "tgy14.gif", "tgy4.gif", "thrth.gif",
+        "tjhtyukyu.gif", "trhrt.gif", "trhrth.gif", "trhyjtyj.gif", "tyjtyj.gif",
+        "tykyu.gif", "ukyu.gif", "unknown (7).jpg", "wan_native_00002.mp4", "wefwe (2).gif",
+        "wegfw.webp", "wind3.gif", "yhjt.gif", "yjt.gif", "yjtyjtj.gif",
+        "yyyy.png"
+      ]);
       const API = 'https://api.github.com/repos/fugybogie/fugybogie.github.io/contents/images/for_animation_page';
       const FALLBACK = ["013c4faf-537e-44bd-ad00-893803a8ea25.mp4", "10fps.mp4", "2024-11-19_17-29-03.mp4", "a-ezgif.com-resize-video.mp4", "a1.mp4", "a2.gif", "a2.mp4", "a2.png", "a2.webp", "a3 (1).png", "a3.png", "a4.gif", "a5 (1).png", "ae96cef9-6aa8-490b-adee-898a5ed0cd13.mp4", "agatare_de_pantaloni.mp4", "aiko.gif", "alxandra_strae_peste.gif", "angry.gif", "baby.gif", "back_00 (4).mp4", "back.mp4", "base_sharpener.mp4", "bear.webp", "brown.mp4", "c2.mp4", "c4.mp4", "c8_leafs_fix.mp4", "cera.gif", "downloadedImage_13.png", "e2.gif", "eeee.gif", "eeey.gif", "eewweewewewew.mp4", "efer.mp4", "eferg.gif", "efr.gif", "efrfrtttttttt.mp4", "efwg.mp4", "efwgr.gif", "erg.gif", "erge.png", "ergerge.mp4", "fat_02.mp4", "fat_tissue.mp4", "father.mp4", "fin (1).mp4", "fin.mp4", "fin2.mp4", "fin3.mp4", "final_mesh.mp4", "fregf.gif", "ge.gif", "Gen-3_Alpha_Turbo_1295528508_Laundry_rolling_in_t_Cropped_-_regfreweb_M_5.mp4", "general.gif", "gergerg.gif", "gghjghj.mp4", "ghmhj_00001 (1).mp4", "go.mp4", "go19.mp4", "gogogog.gif", "gogogogo.gif", "iiii (1).mp4", "iiii.mp4", "iiiii-ezgif.com-resize_2.gif", "ili.mp4", "iliii.mp4", "iltuil.mp4", "image (1).png", "image (10).webp", "image (11).jpg", "image (12).webp", "image (13).webp", "image (14).webp", "image (15).webp", "image (16).webp", "image (17).webp", "image (18).webp", "image (19).webp", "image (3).jpg", "image (4).webp", "image (7).webp", "image.jpg", "juu.png", "kim_palace_update1.gif", "kim.gif", "maiatmosferica.jpg", "maiepica.jpg", "mermaid_center_tail1.gif", "mermaid_left_tail.gif", "mermaid_right_tail5.gif", "morph_07.mp4", "mother.mp4", "muscle_excition.mp4", "new2.mp4", "nnew.mp4", "p1 (1).webp", "p2.mp4", "p3-ezgif.com-resize.gif", "pingvin.gif", "pipo-ezgif.com-resize.gif", "pipo.gif", "preview (5).mp4", "preview1.mp4", "prew_00002-audio (4).mp4", "prew2.mp4", "prewererg.mp4", "r_back_cam.mp4", "r_cam.mp4", "re.gif", "reg (1).mp4", "reg (2).mp4", "reg (3).mp4", "reg.gif", "regegerg.gif", "regerge.gif", "regerger.gif", "regfreg.gif", "Result_00052__1.png", "rewgre.gif", "rfe (1).gif", "rg.mp4", "rge7.mp4", "rgeeeeee.mp4", "rgerg.png", "rgergre.mp4", "rgethtr.gif", "rgfre.jpg", "rgrth.gif", "rgrthjtyj.gif", "rgth.gif", "rgthr.gif", "rh.mp4", "rrrrr.gif", "rrrttt.mp4", "rthty_00001.mp4", "rthyj.gif", "rttt.gif", "sharp.mp4", "sharp2.mp4", "sharpener.mp4", "shunka_making_00_1.mp4", "sloth.mp4", "tgy14.gif", "tgy4.gif", "thrth.gif", "thrthrr.mp4", "thrthty.mp4", "tjhtyukyu.gif", "tjtyj.mp4", "tjy.gif", "trhrt.gif", "trhrth.gif", "trhyjtyj.gif", "trrtrr.mp4", "ttttt.mp4", "tttyu.mp4", "tyjtyj.gif", "tyjutyjyu.mp4", "tyjy.png", "tykyu.gif", "u5282951836_3d_cartoon_north_korean_tropical_girl_Matias_Zadi_64c2565c-8789-4b57-a24c-3b0190d4c739_1.jpg", "u5282951836_a_bustling_Times_Square_in_New_York_City_at_dusk._b609e52d-93dd-4d09-bc86-bf5906527af7_1.jpg", "u5282951836_a_bustling_Times_Square_in_New_York_City_with_man_7b407e77-2eb6-4ee1-95db-0ebfcb2cfbcc_0.jpg", "u5282951836_httpss.mj.runZzxbGS_umbA_Aerial_view_of_Manhattan_66334061-9196-4640-8678-0b95a2205113_3.jpg", "u5282951836_httpss.mj.runZzxbGS_umbA_Aerial_view_of_Manhattan_a_4fc840fe-a586-4166-ad79-c9ea76a6cc8e.jpg", "u5282951836_httpss.mj.runZzxbGS_umbA_Aerial_view_of_Manhattan_f7e1374c-8668-4002-813d-f7546d752861_0.jpg", "uiluluili.mp4", "ukyu.gif", "unknown (7).jpg", "upscaled2.mp4", "uyky.png", "uyyy.png", "wan_native_00002.mp4", "wefwef.gif", "wgw (1).mp4", "wgw (2).mp4", "wind3.gif", "www.mp4", "yeehaaa.mp4", "yhjoioo-ezgif.com-resize-video.mp4", "yhjt.gif", "yj.jpg", "yjt.gif", "yjtyjtj.gif", "yjuuu.mp4", "yjy.gif", "yjyyyy.mp4", "yqqqq.mp4", "ythjytj.mp4", "yuktyku.mp4", "yukyyyy.mp4", "yyyy.png"];
       const IMG = /\.(gif|png|jpe?g|webp|avif)$/i, VID = /\.(mp4|webm|mov)$/i;
@@ -2552,7 +2695,105 @@ html.is-android body > .dock {
         return [...featured, ...shuffled.filter(name => !featured.has(name))];
       }
       let layer = null, owner = null;
-      const close = () => { if (layer) layer.remove(); if (owner) owner.classList.remove('is-zoomed'); layer = owner = null; };
+      const optimizeGallery = previewDir !== DIR;
+      const visibleTiles = new Set();
+      const playingPreviews = new Map();
+      const animatedStills = new Set();
+      const failedPreviews = new WeakSet();
+      let galleryPhase = 0;
+
+      function stopGalleryPreview(tile, media) {
+        playingPreviews.delete(tile);
+        if (media.tagName === 'VIDEO') {
+          media.pause();
+          media.removeAttribute('src');
+          media.load();
+        } else {
+          media.removeAttribute('src');
+        }
+        media.remove();
+      }
+
+      function syncGalleryPreviews() {
+        const next = new Set(document.hidden ? [] : [...visibleTiles].filter(tile =>
+          tile !== owner && tile.dataset.galleryPhase === String(galleryPhase) && !failedPreviews.has(tile)));
+        for (const [tile, media] of playingPreviews) {
+          if (!next.has(tile)) stopGalleryPreview(tile, media);
+        }
+        for (const tile of animatedStills) {
+          if (next.has(tile)) continue;
+          tile.classList.remove('gallery-static-active');
+          animatedStills.delete(tile);
+        }
+        for (const tile of next) {
+          if (!tile.dataset.motionSrc && !tile.dataset.gifSrc) {
+            if (!animatedStills.has(tile)) {
+              tile.classList.add('gallery-static-active');
+              animatedStills.add(tile);
+            }
+            continue;
+          }
+          if (playingPreviews.has(tile)) continue;
+          const isVideo = Boolean(tile.dataset.motionSrc);
+          const media = document.createElement(isVideo ? 'video' : 'img');
+          media.className = 'gallery-motion-preview';
+          if (isVideo) {
+            media.dataset.previewIdle = '1';
+            Object.assign(media, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+          } else {
+            media.alt = '';
+          }
+          let triedOriginal = false;
+          media.addEventListener(isVideo ? 'playing' : 'load', () => media.classList.add('is-playing'));
+          media.addEventListener('error', () => {
+            if (playingPreviews.get(tile) !== media) return;
+            if (!triedOriginal) {
+              triedOriginal = true;
+              media.src = tile.dataset.originalSrc;
+              if (isVideo) media.play().catch(() => {});
+            } else {
+              failedPreviews.add(tile);
+              stopGalleryPreview(tile, media);
+            }
+          });
+          playingPreviews.set(tile, media);
+          tile.appendChild(media);
+          media.src = tile.dataset.motionSrc || tile.dataset.gifSrc;
+          if (isVideo) media.play().catch(() => {});
+        }
+      }
+
+      const galleryMotionObserver = optimizeGallery && 'IntersectionObserver' in window
+        ? new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.15) visibleTiles.add(entry.target);
+            else visibleTiles.delete(entry.target);
+          }
+          syncGalleryPreviews();
+        }, { threshold: 0.15 })
+        : null;
+      if (optimizeGallery) {
+        document.addEventListener('visibilitychange', syncGalleryPreviews);
+        grid.addEventListener('gallery-layout', syncGalleryPreviews);
+        setInterval(() => {
+          if (!visibleTiles.size || document.hidden) return;
+          galleryPhase = 1 - galleryPhase;
+          syncGalleryPreviews();
+        }, 3000);
+      }
+      function close() {
+        if (!layer) return;
+        const video = layer.querySelector('video');
+        if (video) {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        }
+        layer.remove();
+        if (owner) owner.classList.remove('is-zoomed');
+        layer = owner = null;
+        if (optimizeGallery) syncGalleryPreviews();
+      }
       const open = (p) => {
         close();
         const m = p.querySelector('img, video');
@@ -2560,8 +2801,8 @@ html.is-android body > .dock {
         const nw = m.naturalWidth || m.videoWidth || 4, nh = m.naturalHeight || m.videoHeight || 3;
         const r = p.getBoundingClientRect();
         const vw = innerWidth, vh = innerHeight, pad = 12;
-        const originalSrc = p.dataset.originalSrc;
-        let w = r.width * (originalSrc ? 2.8 : 1.9), h = w * nh / nw;
+        const zoomSrc = p.dataset.zoomSrc;
+        let w = r.width * (zoomSrc ? 2.8 : 1.9), h = w * nh / nw;
         const maxH = vh - 2 * pad - 60, maxW = vw - 2 * pad;
         if (h > maxH) { h = maxH; w = h * nw / nh; }
         if (w > maxW) { w = maxW; h = w * nh / nw; }
@@ -2569,24 +2810,25 @@ html.is-android body > .dock {
         x = Math.max(pad, Math.min(x, vw - pad - w));
         y = Math.max(pad + 50, Math.min(y, vh - pad - h));
         layer = document.createElement('div');
-        layer.className = originalSrc ? 'pin-zoom is-full-resolution' : 'pin-zoom';
+        layer.className = zoomSrc ? 'pin-zoom is-expanded-preview' : 'pin-zoom';
         Object.assign(layer.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
         layer.style.setProperty('--tx', (r.left + r.width / 2 - x) + 'px');
         layer.style.setProperty('--ty', (r.top + r.height / 2 - y) + 'px');
-        const c = m.cloneNode(true);
+        const motion = p.querySelector('.gallery-motion-preview');
+        const c = p.dataset.motionSrc ? document.createElement('video') : m.cloneNode(true);
         c.removeAttribute('style');
-        if (originalSrc) {
-          const thumbnailSrc = m.currentSrc || m.src;
+        if (zoomSrc) {
+          const thumbnailSrc = p.dataset.motionSrc || m.currentSrc || m.src;
           c.addEventListener('error', () => {
             if (c.src !== thumbnailSrc) c.src = thumbnailSrc;
           }, { once: true });
-          c.src = originalSrc;
+          c.src = zoomSrc;
         }
         if (c.tagName === 'VIDEO') {
           c.muted = true;
           c.loop = true;
           c.playsInline = true;
-          const time = m.currentTime || 0;
+          const time = motion?.currentTime || m.currentTime || 0;
           if (c.readyState >= 1) c.currentTime = time;
           else c.addEventListener('loadedmetadata', () => { c.currentTime = time; }, { once: true });
           c.play().catch(() => {});
@@ -2605,6 +2847,7 @@ html.is-android body > .dock {
         void layer.offsetWidth;
         layer.style.animation = '';
         owner = p; p.classList.add('is-zoomed');
+        if (optimizeGallery) syncGalleryPreviews();
       };
       const add = (name) => {
         if (seen.has(name) || !(IMG.test(name) || VID.test(name))) return;
@@ -2613,14 +2856,27 @@ html.is-android body > .dock {
         fig.className = 'pin';
         const aspect = windowsSpotlight() ? rnd(1.15, 1.65) : rnd(0.55, 1.05);
         fig.style.setProperty('--ar', aspect.toFixed(3));
-        fig.style.setProperty('--z', rnd(1, 1.6).toFixed(3));
+        const useLargerThumbnail = optimizeGallery && smallGalleryMedia.has(name);
+        const isVideo = VID.test(name);
+        const isAnimated = isVideo || /\.gif$/i.test(name);
+        fig.style.setProperty('--z', useLargerThumbnail ? '1' : rnd(1, 1.6).toFixed(3));
         fig.style.setProperty('--ox', Math.round(rnd(30, 70)) + '%');
         fig.style.setProperty('--oy', Math.round(rnd(30, 70)) + '%');
         const filename = encodeURIComponent(name);
-        if (previewDir !== DIR) fig.dataset.originalSrc = DIR + filename;
-        const src = previewDir + filename;
+        if (optimizeGallery) {
+          fig.dataset.originalSrc = DIR + filename;
+          const enlargedDir = isAnimated ? (useLargerThumbnail ? smallMediaDir : zoomDir) : staticZoomDir;
+          fig.dataset.zoomSrc = enlargedDir + filename;
+        }
+        const src = (useLargerThumbnail ? smallMediaDir : previewDir) + filename;
+        const usePoster = optimizeGallery && isAnimated;
         let m;
-        if (VID.test(name)) {
+        if (usePoster) {
+          m = document.createElement('img');
+          Object.assign(m, { src: 'images/for_animation_page_posters/' + filename + '.webp?v=' + (useLargerThumbnail ? '60' : '29'), alt: '', loading: 'lazy', decoding: 'async' });
+          if (isVideo) fig.dataset.motionSrc = src;
+          else fig.dataset.gifSrc = src;
+        } else if (isVideo) {
           m = document.createElement('video');
           Object.assign(m, { src, muted: true, loop: true, autoplay: true, playsInline: true, preload: 'metadata' });
           m.setAttribute('muted', ''); m.setAttribute('playsinline', '');
@@ -2630,7 +2886,10 @@ html.is-android body > .dock {
         }
         let usingPreview = previewDir !== DIR;
         m.addEventListener('error', () => {
-          if (usingPreview) {
+          if (usePoster) {
+            m.style.visibility = 'hidden';
+            fig.classList.add('is-loaded');
+          } else if (usingPreview) {
             usingPreview = false;
             m.src = DIR + filename;
           } else {
@@ -2640,6 +2899,7 @@ html.is-android body > .dock {
         fig.appendChild(m);
         if (hover) { fig.addEventListener('pointerenter', () => open(fig)); fig.addEventListener('pointerleave', close); }
         grid.appendChild(fig);
+        galleryMotionObserver?.observe(fig);
       };
       if (isAndroid) {
         document.addEventListener('click', (event) => {
@@ -2673,9 +2933,38 @@ html.is-android body > .dock {
         const html = await res.text();
         return [...html.matchAll(/href="([^"?#\/]+)"/g)].map(m => decodeURIComponent(m[1]));
       };
+      function renderGallery(files) {
+        const ordered = galleryOrder(files).filter(name => IMG.test(name) || VID.test(name));
+        if (!optimizeGallery) {
+          ordered.forEach(add);
+          return;
+        }
+        let offset = 0;
+        const more = document.createElement('button');
+        more.className = 'gallery-load-more';
+        more.type = 'button';
+        more.textContent = 'Load more';
+        grid.after(more);
+        const nearEnd = 'IntersectionObserver' in window
+          ? new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) loadBatch();
+          }, { rootMargin: '0px 0px 400px 0px' })
+          : null;
+
+        function loadBatch() {
+          nearEnd?.unobserve(more);
+          const batch = ordered.slice(offset, offset + 24);
+          offset += batch.length;
+          batch.forEach(add);
+          more.hidden = offset >= ordered.length;
+          if (!more.hidden) requestAnimationFrame(() => requestAnimationFrame(() => nearEnd?.observe(more)));
+        }
+        more.addEventListener('click', loadBatch);
+        loadBatch();
+      }
       (location.protocol.startsWith('http') && local ? fromLocalServer().catch(fromGitHub) : fromGitHub())
-        .then(list => galleryOrder(local ? list.concat(FALLBACK) : list).forEach(add))
-        .catch(() => galleryOrder(FALLBACK).forEach(add));
+        .then(list => renderGallery(local ? list.concat(FALLBACK) : list))
+        .catch(() => renderGallery(FALLBACK));
     })();
   </script>
   <script>
@@ -2720,14 +3009,17 @@ html.is-android body > .dock {
         const width = fixedColumns === 4 ? (innerWidth_ - (cols - 1) * GAP) / cols : tileW;
         if (fixedColumns === 4) grid.style.setProperty('--tw', width + 'px');
         const hs = new Array(cols).fill(0);
+        const rows = new Array(cols).fill(0);
         pins.forEach(p => {
           const ar = parseFloat(getComputedStyle(p).getPropertyValue('--ar')) || 0.75;
           let c = 0; for (let i = 1; i < cols; i++) if (hs[i] < hs[c] - 1) c = i;
+          if (fixedColumns === 4) p.dataset.galleryPhase = String((c + rows[c]++) % 2);
           p.style.left = (l + c * (width + GAP)) + 'px';
           p.style.top = hs[c] + 'px';
           hs[c] += width / ar + GAP;
         });
         grid.style.height = Math.max(0, Math.max(0, ...hs) - GAP) + 'px';
+        if (fixedColumns === 4) grid.dispatchEvent(new Event('gallery-layout'));
         if (keep && anchor && gTop < 0) {
           const after = grid.getBoundingClientRect().top + parseFloat(anchor.style.top);
           let dy = after - before;
