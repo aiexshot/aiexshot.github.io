@@ -1629,9 +1629,12 @@ body > .dock-labels {
         fig.style.setProperty('--oy', Math.round(rnd(30, 70)) + '%');
         const filename = name.split('/').map(encodeURIComponent).join('/');
         const originalSrc = DIR + filename;
-        let usingReducedImage = isWindows && IMG.test(name);
-        const src = usingReducedImage ? 'images/for_gallery2_page_60/' + filename : originalSrc;
-        if (usingReducedImage) fig.dataset.zoomSrc = 'images/for_gallery2_page_93/' + filename;
+        const reducedDir = isAndroid ? 'images/for_gallery2_page_android_65/'
+          : isWindows && IMG.test(name) ? 'images/for_gallery2_page_60/' : '';
+        let usingReducedMedia = Boolean(reducedDir);
+        const src = usingReducedMedia ? reducedDir + filename : originalSrc;
+        if (isAndroid) fig.dataset.zoomSrc = 'images/for_gallery2_page_android_87/' + filename;
+        else if (usingReducedMedia) fig.dataset.zoomSrc = 'images/for_gallery2_page_93/' + filename;
         let m;
         if (VID.test(name)) {
           m = document.createElement('video');
@@ -1642,8 +1645,8 @@ body > .dock-labels {
           Object.assign(m, { src, alt: '', loading: 'lazy', decoding: 'async' });
         }
         m.addEventListener('error', () => {
-          if (usingReducedImage) {
-            usingReducedImage = false;
+          if (usingReducedMedia) {
+            usingReducedMedia = false;
             m.src = originalSrc;
           } else {
             fig.remove();

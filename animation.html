@@ -2665,6 +2665,12 @@ html.is-android body > .dock {
         "alxandra_strae_peste.gif", "image (16).webp", "tgy14.gif", "tgy4.gif",
         "ergerge.mp4", "preview (5).mp4"
       ]);
+      const androidOriginalZoomMedia = new Set([
+        'unknown (7).jpg', 'rrrrr.gif', 'p2.mp4', 'image (18).webp', 'Result_00052__1.png',
+        'image.webp', 'a3 (1).png', 'reg.gif', 'image (3).jpg', 'tgy14.gif', 'jo2.mp4',
+        'wefwe (2).gif', 'image (2).webp', 'image.jpg', 'neck.gif', 'image (12).webp',
+        'erg.gif', 'a5 (1).png', 'cera.gif'
+      ]);
       const smallGalleryMedia = new Set([
         "a1.mp4", "a3 (1).png", "a3.png", "a4.gif", "a5 (1).png",
         "aiko.gif", "alxandra_strae_peste.gif", "baby.gif", "cera.gif", "dragon_solzi3.gif",
@@ -2813,7 +2819,7 @@ html.is-android body > .dock {
         const r = p.getBoundingClientRect();
         const vw = innerWidth, vh = innerHeight, pad = 12;
         const zoomSrc = p.dataset.zoomSrc;
-        const hoverScale = (zoomSrc ? 2.8 : 1.9) * (p.dataset.largerHover === "1" ? 1.2 : 1);
+        const hoverScale = (optimizeGallery && zoomSrc ? 2.8 : 1.9) * (p.dataset.largerHover === "1" ? 1.2 : 1);
         let w = r.width * hoverScale, h = w * nh / nw;
         const maxH = vh - 2 * pad - 60, maxW = vw - 2 * pad;
         if (h > maxH) { h = maxH; w = h * nw / nh; }
@@ -2822,7 +2828,7 @@ html.is-android body > .dock {
         x = Math.max(pad, Math.min(x, vw - pad - w));
         y = Math.max(pad + 50, Math.min(y, vh - pad - h));
         layer = document.createElement('div');
-        layer.className = zoomSrc ? 'pin-zoom is-expanded-preview' : 'pin-zoom';
+        layer.className = optimizeGallery && zoomSrc ? 'pin-zoom is-expanded-preview' : 'pin-zoom';
         Object.assign(layer.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
         layer.style.setProperty('--tx', (r.left + r.width / 2 - x) + 'px');
         layer.style.setProperty('--ty', (r.top + r.height / 2 - y) + 'px');
@@ -2882,8 +2888,13 @@ html.is-android body > .dock {
           const enlargedDir = useOriginalForHover ? 'images/for_animation_page_hover_100/'
             : isAnimated ? (useLargerThumbnail ? smallMediaDir : zoomDir) : staticZoomDir;
           fig.dataset.zoomSrc = enlargedDir + filename;
+        } else if (isAndroid) {
+          const zoomDirAndroid = androidOriginalZoomMedia.has(name) ? DIR : 'images/for_animation_page_android_87/';
+          fig.dataset.zoomSrc = zoomDirAndroid + filename;
         }
-        const src = (useLargerThumbnail ? smallMediaDir : previewDir) + filename;
+        const thumbnailDir = isAndroid ? 'images/for_animation_page_android_65/'
+          : useLargerThumbnail ? smallMediaDir : previewDir;
+        const src = thumbnailDir + filename;
         const usePoster = optimizeGallery && isAnimated;
         let m;
         if (usePoster) {
@@ -2899,7 +2910,7 @@ html.is-android body > .dock {
           m = document.createElement('img');
           Object.assign(m, { src, alt: '', loading: 'lazy', decoding: 'async' });
         }
-        let usingPreview = previewDir !== DIR;
+        let usingPreview = thumbnailDir !== DIR;
         m.addEventListener('error', () => {
           if (usePoster) {
             m.style.visibility = 'hidden';
