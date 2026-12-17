@@ -338,6 +338,16 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
 .video-card:hover .video-card-player { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(209,254,23,.25); }
 .video-card h2 { font: 900 15px/1.25 Inter, Arial, sans-serif !important; text-transform: uppercase; letter-spacing: .01em; color: var(--hf-text) !important; margin: 14px 2px 6px !important; }
 .video-card p { font: 400 14px/1.32 Inter, Arial, sans-serif !important; color: var(--hf-muted) !important; margin: 0 2px 14px !important; }
+.video-card h2 .video-original-title { color: inherit; text-decoration: none; }
+.video-card h2 .video-original-title:hover, .video-card h2 .video-original-title:focus-visible { text-decoration: underline; }
+.video-card h2.video-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.video-card h2 .video-watch-full { flex: 0 0 72px; display: grid; justify-items: center; padding: 1px 0; color: #ff3151 !important;
+  text-align: center; text-decoration: none; white-space: nowrap; font: 800 12px/1 Inter, Arial, sans-serif;
+  animation: video-watch-full-pulse 1.4s ease-in-out infinite; }
+.video-card h2 .video-watch-full span:last-child { transform: scaleX(.55); }
+.video-card h2 .video-watch-full:hover, .video-card h2 .video-watch-full:focus-visible { text-decoration: underline; }
+@keyframes video-watch-full-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.13); color: #ff7187; } }
+@media (prefers-reduced-motion: reduce) { .video-card h2 .video-watch-full { animation: none; } }
 .video-card p strong { color: #d6d7da; }
 .carousel-arrow { background: rgba(23,24,27,.92) !important; border: 1px solid var(--hf-line) !important; }
 .carousel-arrow:hover { background: var(--hf-lime) !important; color: #0a0a0b !important; }
@@ -363,6 +373,25 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
 .video-showcase .video-carousel-shell { background: transparent !important; border: 0 !important; border-radius: 0 !important;
   padding: 0 12px !important; margin: 14px 0 0 !important; }
 .video-showcase .additional-video-row { margin-top: 36px !important; }
+
+@media (min-width: 901px) {
+  .video-showcase {
+    --home-card-gap: 8px;
+    --home-row-gap: 7px;
+  }
+  .video-showcase .additional-video-row { margin-top: var(--home-row-gap) !important; }
+  .video-showcase .video-carousel { box-sizing: border-box; gap: var(--home-card-gap); }
+  .video-showcase .video-card {
+    flex-basis: calc((100% - 4 * var(--home-card-gap)) / 4.35);
+  }
+  .video-showcase .video-card:hover .video-card-player { transform: none; }
+  .video-showcase .video-card-player { aspect-ratio: 14.4 / 9; }
+  .video-showcase .video-card-player video,
+  .video-showcase .video-card-player .vjs-poster img { object-fit: cover; }
+  .video-showcase .video-card-player .vjs-poster { background-size: cover; }
+  .video-showcase .video-card h2 { margin-top: 4px !important; margin-bottom: 2px !important; }
+  .video-showcase .video-card p { font-size: 13px !important; line-height: 1.15 !important; }
+}
 </style>
 <style id="nav-center">
 /* Menu centred in the top bar on every page; the current page is lime */
@@ -723,27 +752,36 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
               <source data-src="https://stream.mux.com/MMU1uMzCUwpwVAHh5pMCg3V00Efg89jSG00saNKtAhOAE.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>VIRGIN MEDIA COMMERCIAL FILM</h2>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://youtu.be/utsKVDOTh2k?si=MLmrr4svRaJ9Rzor" target="_blank" rel="noopener noreferrer">VIRGIN MEDIA COMMERCIAL FILM</a><a class="video-watch-full" href="https://youtu.be/utsKVDOTh2k?si=MLmrr4svRaJ9Rzor" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
           <p>I edited the input images and generated AI videos, creating 3D scenes and refining their animation to guide the video generation. In collaboration with <strong>Framebreed</strong>. <span class="local-ai-pulse">This preview was created with AI models running locally on my computer.</span> <a href="https://youtu.be/utsKVDOTh2k?si=MLmrr4svRaJ9Rzor" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Watch the full commercial here</a>.</p>
         </article>
 
         <article class="video-card">
           <div class="video-card-player" style="position:relative">
-            <video id="character-video" class="video-js" controls muted loop playsinline preload="none" poster="https://image.mux.com/QOHmjikAvqVq026r8Lv1tYBSvGYbE01tDCO1N9Ebj6ue4/thumbnail.jpg?width=1920">
-              <source data-src="https://stream.mux.com/QOHmjikAvqVq026r8Lv1tYBSvGYbE01tDCO1N9Ebj6ue4.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
+            <video id="character-video" class="video-js" controls muted loop playsinline preload="none" poster="https://image.mux.com/Q3kTbfoLxzImIBrr02kxx69sqGlP5gzGYmerz5bLA2Cw/thumbnail.jpg?width=1920">
+              <source data-src="https://stream.mux.com/Q3kTbfoLxzImIBrr02kxx69sqGlP5gzGYmerz5bLA2Cw.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>AI CHARACTER REPLACEMENT 4K</h2>
-          <p>Preserved color space, character identity, accurate lip-sync, natural body movement, and high-quality 4K resolution. Created <span class="local-ai-pulse">exclusively with AI models running locally on my computer</span>.</p>
+          <h2>AI CHARACTER REPLACEMENT 8K</h2>
+          <p>Preserved color space, character identity, accurate lip-sync, natural body movement, and high-quality 8K resolution. Created <span class="local-ai-pulse">exclusively with AI models running locally on my computer</span>.</p>
         </article>
 
+        <article class="video-card">
+          <div class="video-card-player">
+            <video id="upscale-8k-video" class="video-js" controls muted loop playsinline preload="none" poster="https://image.mux.com/lyhwgxY7tzL01UayJOImXqc9IqPr00GNemWRrcPCPsRAg/thumbnail.jpg?width=1920">
+              <source data-src="https://stream.mux.com/lyhwgxY7tzL01UayJOImXqc9IqPr00GNemWRrcPCPsRAg.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
+            </video>
+          </div>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://youtu.be/NsWjOxW5ZWM" target="_blank" rel="noopener noreferrer">UPSCALE 8K</a><a class="video-watch-full" href="https://youtu.be/NsWjOxW5ZWM" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
+          <p>I developed a ComfyUI workflow that upscales video to 8K, <span class="local-ai-pulse">exclusively with AI models running locally on my computer.</span> <a href="https://youtu.be/NsWjOxW5ZWM" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Watch full resolution video at youtube</a>.</p>
+        </article>
         <article class="video-card">
           <div class="video-card-player">
             <video id="rocky-video" class="video-js" controls muted loop playsinline preload="none" poster="https://image.mux.com/JH2JcVAbI00HGaJuuXn01YxkIp4Ev5ip01GIvn3FpWszuU/thumbnail.jpg?width=1920">
               <source data-src="https://stream.mux.com/JH2JcVAbI00HGaJuuXn01YxkIp4Ev5ip01GIvn3FpWszuU.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>ASAP ROCKY MUSIC VIDEO EDIT</h2>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://youtu.be/lCp0BmcFPQ8?si=cfaMvUsFdgGi5j-V" target="_blank" rel="noopener noreferrer">ASAP ROCKY MUSIC VIDEO EDIT</a><a class="video-watch-full" href="https://youtu.be/lCp0BmcFPQ8?si=cfaMvUsFdgGi5j-V" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
           <p>I have created assets and edit this music video featuring <a class="rocky-credit" href="https://www.youtube.com/channel/UC0KAFLxIiaR_FFNYDL3utGw"><strong>A$AP Rocky</strong></a>. In collaboration with <strong>Framebreed</strong>. <a href="https://youtu.be/lCp0BmcFPQ8?si=cfaMvUsFdgGi5j-V" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Full music video is here.</a></p>
         </article>
 
@@ -771,7 +809,7 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
               <source data-src="https://stream.mux.com/ZOFfgX00800epqAlH02NaB4qGLteZmIi2gdwz56Cygne6M.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>GUESS WHO AI MUSIC VIDEO</h2>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://youtu.be/Ft20VsiwSps?si=8ETs2-ibQ2MKmt80" target="_blank" rel="noopener noreferrer">GUESS WHO AI MUSIC VIDEO</a><a class="video-watch-full" href="https://youtu.be/Ft20VsiwSps?si=8ETs2-ibQ2MKmt80" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
           <p>I have created this music video featuring <a class="rocky-credit" href="https://www.youtube.com/channel/UCuh3gND1_XVVEKLaIWnViig"><strong>GUESS WHO</strong></a>. <span class="local-ai-pulse">This music video is created exclusively with AI models running locally on my computer.</span> In collaboration with <strong>Framebreed</strong>. <a href="https://youtu.be/Ft20VsiwSps?si=8ETs2-ibQ2MKmt80" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Watch the full music video here</a>.</p>
         </article>
         <article class="video-card">
@@ -780,7 +818,7 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
               <source data-src="https://stream.mux.com/zXN00TIczRQfqpq00txD7300QEx02TBRg201UINZFLyYU7JU.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>COJO CGI MUSIC VIDEO</h2>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://youtu.be/heP7xjI398s?si=6D4krSk0Foz9vUrK" target="_blank" rel="noopener noreferrer">COJO CGI MUSIC VIDEO</a><a class="video-watch-full" href="https://youtu.be/heP7xjI398s?si=6D4krSk0Foz9vUrK" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
           <p>I modeled the male character’s anatomy from scratch (muscles, bones, and tissues) and simulated it, created the rigging, modified the MetaHuman model, and produced the animation: 50% hand-animated by me and 50% cleaned-up motion capture. For Romanian rapper <a class="rocky-credit" href="https://www.youtube.com/channel/UC-0Ys8qP-lNPoLNbwswkeKg"><strong>COJO</strong></a>. In collaboration with <strong>Framebreed</strong>. <a href="https://youtu.be/heP7xjI398s?si=6D4krSk0Foz9vUrK" target="_blank" rel="noopener noreferrer">Full music video is here.</a></p>
         </article>
         <article class="video-card">
@@ -789,14 +827,22 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
               <source data-src="https://stream.mux.com/B3sVkPon4pFcBzuysFDOzQmniydFZ00PNTgb9r9mQfW00.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>CARREFOUR <strong>COMMERCIAL FILM</strong></h2>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://vimeo.com/1095451176" target="_blank" rel="noopener noreferrer">CARREFOUR <strong>COMMERCIAL FILM</strong></a><a class="video-watch-full" href="https://vimeo.com/1095451176" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
           <p>I modeled and UV-unwrapped assets, rigged, refined the animation, and simulated clothing and other dynamic objects across all the commercials. In collaboration with <strong>Framebreed</strong>. <a href="https://vimeo.com/1095451176" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">All video clips are posted here</a>.</p>
+        </article>
+        <article class="video-card">
+          <div class="video-card-player">
+            <video class="video-js" id="third-row-video-3" controls muted loop playsinline preload="none" poster="https://image.mux.com/p01j01ZDWWMVEpoCLsJC9x9UDp72gzYC6ltRYfAoQjgv4/thumbnail.jpg?width=1920">
+              <source data-src="https://stream.mux.com/p01j01ZDWWMVEpoCLsJC9x9UDp72gzYC6ltRYfAoQjgv4.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
+            </video>
+          </div>
+          <h2>UNREAL ENGINE ASSETS</h2>
+          <p>I rigged and animated characters for UE5, created the simulation system and VFX, and integrated character assets for animated series. In collaboration with <strong>Framebreed</strong>. <a href="https://www.youtube.com/@HappyHopsKids" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Visit the YouTube channel to find all the episodes I worked on</a>.</p>
         </article>
       </div>
       <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Next videos">&#10095;</button>
     </section>
     <section class="video-carousel-shell additional-video-row" aria-label="Additional video projects">
-      <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Previous videos">&#10094;</button>
       <div class="video-carousel" id="third-video-carousel">
         <article class="video-card">
           <div class="video-card-player">
@@ -804,7 +850,7 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
               <source data-src="https://stream.mux.com/35NYEzzZkkctW00Nns302p2gh02LWEGEPuJ3PDoPUDIUqY.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>LEBERG COMMERCIAL FILM</h2>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://www.youtube.com/watch?v=YIush3nCnJM" target="_blank" rel="noopener noreferrer">LEBERG COMMERCIAL FILM</a><a class="video-watch-full" href="https://www.youtube.com/watch?v=YIush3nCnJM" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
           <p>I created workflows for video extension, adding objects to videos featuring many people, and adding detailed crowds, <span class="local-ai-pulse">exclusively with AI models running locally on my computer.</span> In collaboration with <strong>Framebreed</strong>. <a href="https://www.youtube.com/watch?v=YIush3nCnJM" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Watch the published commercial here</a>.</p>
         </article>
         <article class="video-card">
@@ -822,7 +868,7 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
               <source data-src="https://stream.mux.com/5Am9gbtQXx4p00m5VAngxlmcbESM314FebFUVnBKpx1k.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
             </video>
           </div>
-          <h2>MENTOS COMMERCIAL FILM</h2>
+          <h2 class="video-title-row"><a class="video-original-title" href="https://lnkd.in/p/dZGGPQQN" target="_blank" rel="noopener noreferrer">MENTOS COMMERCIAL FILM</a><a class="video-watch-full" href="https://lnkd.in/p/dZGGPQQN" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
           <p>I created the rig, modeled the dolphin’s anatomy, and simulated its muscles, bones, and tissues. In collaboration with <strong>Framebreed</strong>. <a href="https://lnkd.in/p/dZGGPQQN" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Watch the full commercial here</a>.</p>
         </article>
         <article class="video-card">
@@ -834,17 +880,7 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
           <h2>HEINEKEN BACKGROUNDS FOR PRESENTATION</h2>
           <p>I generated background images with AI and edited them in Photoshop for use in Heineken’s magazines, <span class="local-ai-pulse">exclusively with AI models running locally on my computer.</span> In collaboration with <strong>Framebreed</strong>. <a href="https://irp.cdn-website.com/69126951/files/uploaded/KLM-HHD2026-06.pdf?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">One of the magazines is available here</a>.</p>
         </article>
-        <article class="video-card">
-          <div class="video-card-player">
-            <video class="video-js" id="third-row-video-3" controls muted loop playsinline preload="none" poster="https://image.mux.com/p01j01ZDWWMVEpoCLsJC9x9UDp72gzYC6ltRYfAoQjgv4/thumbnail.jpg?width=1920">
-              <source data-src="https://stream.mux.com/p01j01ZDWWMVEpoCLsJC9x9UDp72gzYC6ltRYfAoQjgv4.m3u8?min_resolution=1080p&amp;max_resolution=1080p" type="application/x-mpegURL">
-            </video>
-          </div>
-          <h2>UNREAL ENGINE ASSETS</h2>
-          <p>I rigged and animated characters for UE5, created the simulation system and VFX, and integrated character assets for animated series. In collaboration with <strong>Framebreed</strong>. <a href="https://www.youtube.com/@HappyHopsKids" target="_blank" rel="noopener noreferrer" style="color: #4da3ff !important;">Visit the YouTube channel to find all the episodes I worked on</a>.</p>
-        </article>
       </div>
-      <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Next videos">&#10095;</button>
     </section>
   </main>
 
@@ -864,6 +900,7 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
       const carousel = shell.querySelector('.video-carousel');
       const left = shell.querySelector('.carousel-arrow-left');
       const right = shell.querySelector('.carousel-arrow-right');
+      if (!left || !right) return;
       const scrollAmount = () => {
         const card = carousel.querySelector('.video-card');
         const gap = parseFloat(getComputedStyle(carousel).columnGap) || 0;
