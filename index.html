@@ -31,7 +31,7 @@
 
     /* Ai Video highlight */
     #menu > li > a.ai-video {
-      color: #d1fe17;
+      color: #c9f33b;
       font-weight: 600;
     }
   </style>
@@ -45,7 +45,7 @@ html, body {
 }
 #container { display:flex; justify-content:center; }
 #menu { width:auto; }
-#menu > li > a.ai-video { color:#d1fe17; font-weight:600; }
+#menu > li > a.ai-video { color:#c9f33b; font-weight:600; }
 </style>
 
 <style id="menu-layout-fix">
@@ -108,7 +108,7 @@ body > #container > #menu li ul {
 }
 
 body > #container > #menu > li > a.ai-video {
-  color: #d1fe17 !important;
+  color: #c9f33b !important;
   font-weight: 600 !important;
 }
 
@@ -219,7 +219,7 @@ body::-webkit-scrollbar,
 </style>
 
 <style id="local-ai-text-pulse">
-.local-ai-pulse { color: #4da3ff; }
+.local-ai-pulse { color: #c9f33b; }
 </style>
 <style id="more-videos-cue">
 .empty-video-slot { aspect-ratio: 16 / 9; background: #202327; border-radius: 8px; overflow: hidden; }
@@ -251,12 +251,12 @@ body::-webkit-scrollbar,
 @media (prefers-reduced-motion: reduce) { #more-videos-arrow { animation: none; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&amp;display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&amp;display=swap">
 <style id="hf-style">
 /* Home restyle inspired by higgsfield.ai: near-black canvas, sticky left-aligned top bar,
    big rounded panels with hairline borders, heavy uppercase headings, lime pills and buttons. */
-:root { --hf-bg: #0a0a0b; --hf-panel: #111214; --hf-card: #17181b; --hf-line: rgba(255,255,255,.07);
-  --hf-text: #f4f4f5; --hf-muted: #8b8d93; --hf-lime: #d1fe17; }
+:root { --hf-bg: #030303; --hf-panel: #111214; --hf-card: #17181b; --hf-line: rgba(255,255,255,.07);
+  --hf-text: #f4f4f5; --hf-muted: #8b8d93; --hf-lime: #c9f33b; }
 html, body { background: var(--hf-bg) !important; background-color: var(--hf-bg) !important; }
 body { font-family: Inter, Arial, sans-serif; }
 
@@ -297,7 +297,7 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
 /* ---- hero panel ---- */
 .hf-hero { position: relative; margin: 16px 16px 0; border-radius: 22px; overflow: hidden; border: 1px solid var(--hf-line);
   padding: 72px 24px 64px; text-align: center; isolation: isolate;
-  background: radial-gradient(ellipse 70% 120% at 50% 120%, rgba(209,254,23,.16), transparent 60%),
+  background: radial-gradient(ellipse 70% 120% at 50% 120%, rgba(201,243,59,.16), transparent 60%),
               radial-gradient(ellipse 40% 60% at 85% 0%, rgba(120,90,255,.18), transparent 70%),
               linear-gradient(180deg, #121316, #0c0c0e); }
 .hf-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35;
@@ -305,7 +305,7 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
   -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000, transparent 75%);
           mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000, transparent 75%); }
 .hf-hero::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -2px; height: 2px; z-index: -1;
-  background: linear-gradient(90deg, transparent, var(--hf-lime), transparent); box-shadow: 0 0 24px 4px rgba(209,254,23,.45);
+  background: linear-gradient(90deg, transparent, var(--hf-lime), transparent); box-shadow: 0 0 24px 4px rgba(201,243,59,.45);
   animation: hf-horizon 3s ease-in-out infinite; }
 @keyframes hf-horizon { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
 .hf-badge { display: inline-block; padding: 5px 10px; border-radius: 7px; background: var(--hf-lime); color: #0a0a0b;
@@ -326,15 +326,15 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
 .hf-row-title { margin: 0 12px 16px; display: flex; align-items: center; gap: 10px; color: var(--hf-text);
   font: 900 20px/1 Inter, Arial, sans-serif; letter-spacing: -.01em; text-transform: uppercase; }
 .hf-row-title small { font: 600 13px Inter, Arial, sans-serif; color: var(--hf-muted); text-transform: none; letter-spacing: 0; }
-.video-card .video-card-player { border-radius: 14px !important; border: 1px solid var(--hf-line); transition: transform .25s ease, box-shadow .25s ease; }
-.video-card:hover .video-card-player { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(209,254,23,.25); }
-.video-card h2 { font: 600 15px/1.25 Montserrat, Arial, sans-serif !important; text-transform: uppercase; letter-spacing: .005em; color: var(--hf-text) !important; margin: 14px 2px 6px !important; }
-.video-card p { font: 400 14px/1.32 Montserrat, Arial, sans-serif !important; letter-spacing: .008em; text-align: justify; text-align-last: left; text-indent: .65em; color: var(--hf-muted) !important; margin: 0 2px 14px !important; }
+.video-card .video-card-player { border-radius: 12px !important; border: .5px solid rgba(201,243,59,var(--player-border-opacity,.38)); transition: transform .25s ease, box-shadow .25s ease; }
+.video-card:hover .video-card-player { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(201,243,59,.25); }
+.video-card h2 { font: 700 15px/1.05 Montserrat, Arial, sans-serif !important; text-transform: uppercase; letter-spacing: -.025em; color: var(--hf-text) !important; margin: 14px 2px 6px !important; }
+.video-card p { font: 400 14px/1.32 Montserrat, Arial, sans-serif !important; letter-spacing: -.055em; text-align: justify; text-align-last: left; text-indent: .65em; color: var(--hf-muted) !important; margin: 0 2px 14px !important; }
 .video-card h2 .video-original-title { color: inherit; text-decoration: none; }
 .video-card h2 .video-original-title:hover, .video-card h2 .video-original-title:focus-visible { text-decoration: underline; }
 .video-card h2.video-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.video-card h2 .video-watch-full { flex: 0 0 72px; display: grid; justify-items: center; padding: 1px 0; color: #ff3151 !important;
-  text-align: center; text-decoration: none; white-space: nowrap; font: 800 12px/1 Inter, Arial, sans-serif; }
+.video-card h2 .video-watch-full { flex: 0 0 64px; display: grid; justify-items: center; padding: 0; color: #c9f33b !important;
+  text-align: center; text-decoration: none; white-space: nowrap; font: 800 clamp(13px, .82vw, 15px)/.95 Inter, Arial, sans-serif; }
 .video-card h2 .video-watch-full span:last-child { transform: scaleX(.55); }
 .video-card h2 .video-watch-full:hover, .video-card h2 .video-watch-full:focus-visible { text-decoration: underline; }
 .video-card p strong { color: #d6d7da; }
@@ -365,11 +365,12 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
 
 @media (min-width: 901px) {
   .video-showcase {
-    --home-card-gap: 8px;
-    --home-row-gap: 7px;
+    --home-card-gap: 7px;
+    --home-row-gap: 8px;
   }
   .video-showcase .additional-video-row { margin-top: var(--home-row-gap) !important; }
-  .video-showcase .video-carousel { box-sizing: border-box; gap: var(--home-card-gap); }
+  .video-showcase .video-carousel-shell { padding: 0 2px !important; margin-top: 8px !important; }
+  .video-showcase .video-carousel { box-sizing: border-box; gap: var(--home-card-gap); padding-inline: 0 !important; }
   .video-showcase .video-card {
     flex-basis: calc((100% - 4 * var(--home-card-gap)) / 4.35);
   }
@@ -378,8 +379,8 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
   .video-showcase .video-card-player video,
   .video-showcase .video-card-player .vjs-poster img { object-fit: cover; }
   .video-showcase .video-card-player .vjs-poster { background-size: cover; }
-  .video-showcase .video-card h2 { margin-top: 4px !important; margin-bottom: 2px !important; }
-  .video-showcase .video-card p { font-size: 13px !important; line-height: 1.15 !important; }
+  .video-showcase .video-card h2 { font-size: clamp(13px, .91vw, 16px) !important; margin-top: 4px !important; margin-bottom: 1px !important; }
+  .video-showcase .video-card p { font-size: clamp(11px, .76vw, 13px) !important; line-height: 1.02 !important; }
 }
 </style>
 <style id="nav-center">
@@ -388,7 +389,7 @@ body > #container > #menu li li a { border-radius: 8px; font: 500 14px Inter, Ar
   body > #container > #menu { position: absolute !important; left: 50% !important; top: 0 !important; transform: translateX(-50%) !important; }
 }
 body > #container > #menu > li > a.ai-video,
-body > #container > #menu > li > a[aria-current="page"] { color: #d1fe17 !important; font-weight: 800 !important; }
+body > #container > #menu > li > a[aria-current="page"] { color: #c9f33b !important; font-weight: 800 !important; }
 /* logo vertically centred in the top bar (the old translateY(-50%) pushed it up) */
 body > #container > .site-logo { position: relative !important; top: -2px !important; transform: none !important; align-self: center !important; flex: 0 0 auto; }
 /* subtle soft lights inside the top bar, also when the page is at the very top */
@@ -685,15 +686,42 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
   body > #container > #menu > li > a { animation: none !important; }
 }
 </style>
+<style id="home-portfolio-style">
+  #cv-top-banner { height: clamp(34px, 2.2vw, 44px); background: #000; color: var(--hf-lime); }
+  #cv-top-banner .cv-banner-center { padding: 0 44px; width: 100%; }
+  #cv-top-banner .portfolio-banner-title { margin: 0; color: var(--hf-lime); text-align: center;
+    font: 900 clamp(14px, 1.45vw, 25px)/1.1 Inter, Arial, sans-serif; letter-spacing: -.025em; }
+  #cv-top-banner .portfolio-banner-title a { color: inherit; text-decoration: none; }
+  #cv-top-banner .portfolio-banner-title a:hover, #cv-top-banner .portfolio-banner-title a:focus-visible { text-decoration: underline; }
+  #cv-top-banner .cv-banner-close { color: var(--hf-lime); font-size: 22px; }
+  .video-showcase .video-card-player video,
+  .video-showcase .video-card-player .vjs-poster { filter: brightness(.9); transition: filter .2s ease; }
+  .video-showcase .video-card h2 { color: #fff !important; filter: brightness(1); }
+  .video-showcase .video-card p { filter: brightness(.8); transition: filter .2s ease; }
+  .video-showcase .video-card:hover .video-card-player video,
+  .video-showcase .video-card:hover .video-card-player .vjs-poster,
+  .video-showcase .video-card:hover h2,
+  .video-showcase .video-card:hover p,
+  .video-showcase .video-card:focus-within .video-card-player video,
+  .video-showcase .video-card:focus-within .video-card-player .vjs-poster,
+  .video-showcase .video-card:focus-within h2,
+  .video-showcase .video-card:focus-within p { filter: brightness(1); }
+  body > #container > .site-logo img { filter: brightness(.8); }
+  body > #container > .site-logo:hover img { filter: brightness(1); }
+  @media (min-width: 901px) {
+    body > #container:not(.logo-open) { height: clamp(36px, 2.3vw, 44px) !important; min-height: 0 !important; }
+    body > #container:not(.logo-open) > #menu, body > #container:not(.logo-open) > #menu > li { height: clamp(36px, 2.3vw, 44px) !important; }
+    body > #container > #menu > li > a { font-size: clamp(12px, .73vw, 14px) !important; }
+    .hf-top-actions .hf-pill { font-size: clamp(12px, .73vw, 14px); padding: 7px 14px; }
+  }
+</style>
 </head>
 
 <body>
 
   <div class="cv-top-banner" id="cv-top-banner">
     <div class="cv-banner-center">
-      <span class="cv-banner-icon">◆</span>
-      <span class="cv-banner-text">Here is my CV (PDF)</span>
-      <a class="cv-banner-button" href="cv/Alexandru_Gonta_CV_EN.pdf?v=a186022efc" target="_blank" rel="noopener">View</a>
+      <h1 class="portfolio-banner-title"><a href="cv/Alexandru_Gonta_CV_EN.pdf?v=a186022efc" target="_blank" rel="noopener" title="View my CV (PDF)">AI ARTIST, CGI, VFX &amp; COMPOSITING PORTFOLIO</a></h1>
     </div>
     <button class="cv-banner-close" type="button" aria-label="Close" onclick="document.getElementById('cv-top-banner').remove()">×</button>
   </div>
@@ -798,7 +826,7 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
             </video>
           </div>
           <h2 class="video-title-row"><a class="video-original-title" href="https://youtu.be/Ft20VsiwSps?si=8ETs2-ibQ2MKmt80" target="_blank" rel="noopener noreferrer">GUESS WHO AI MUSIC VIDEO</a><a class="video-watch-full" href="https://youtu.be/Ft20VsiwSps?si=8ETs2-ibQ2MKmt80" target="_blank" rel="noopener noreferrer" aria-label="Watch full video"><span>WATCH</span><span>FULL VIDEO</span></a></h2>
-          <p>I have created this music video featuring <a class="rocky-credit" href="https://www.youtube.com/channel/UCuh3gND1_XVVEKLaIWnViig"><strong>GUESS WHO</strong></a>. <span class="local-ai-pulse">This music video is created exclusively with AI models running locally on my computer.</span> In collaboration with <strong>Framebreed</strong>.</p>
+          <p>I have created this music video featuring <a class="rocky-credit" href="https://www.youtube.com/channel/UCuh3gND1_XVVEKLaIWnViig"><strong>GUESS WHO</strong></a>. In collaboration with <strong>Framebreed</strong>. <span class="local-ai-pulse">This music video is created exclusively with AI models running locally on my computer.</span></p>
         </article>
         <article class="video-card">
           <div class="video-card-player">
@@ -952,6 +980,8 @@ body > #container > #menu:has(a.nav-home-link:focus-visible) > li > a.nav-home-l
       });
     }, { rootMargin: '0px', threshold: 0 });
     document.querySelectorAll('.video-card-player').forEach((container) => {
+      const borderOpacity = .12 + Math.random() * .26;
+      container.style.setProperty("--player-border-opacity", borderOpacity.toFixed(3));
       const video = container.querySelector('video');
       // Observe the stable container because Video.js moves the original video element.
       if (video) {

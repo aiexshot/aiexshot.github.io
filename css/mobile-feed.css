@@ -1,6 +1,6 @@
 /* Mobile (Android) pages: Pinterest-style top bar and bottom buttons, YouTube-style video list. Used by home2.html and collabs2.html */
 
-  :root { --ink: #0f0f0f; --muted: #606060; --chip: #f2f2f2; --lime: #d1fe17; }
+  :root { --ink: #0f0f0f; --muted: #606060; --chip: #f2f2f2; --lime: #C9F33B; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: #fff; color: var(--ink); font-family: Inter, Roboto, Arial, sans-serif;
     max-width: 100%; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
