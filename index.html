@@ -219,7 +219,12 @@ body::-webkit-scrollbar,
 </style>
 
 <style id="local-ai-text-pulse">
-.local-ai-pulse { color: #C2E85B; }
+.local-ai-pulse { color: #ffffff; animation: local-ai-color-pulse 1.8s ease-in-out infinite; }
+@keyframes local-ai-color-pulse {
+  0%, 100% { color: #ffffff; }
+  50% { color: #C2E85B; }
+}
+@media (prefers-reduced-motion: reduce) { .local-ai-pulse { animation: none; } }
 </style>
 <style id="more-videos-cue">
 .empty-video-slot { aspect-ratio: 16 / 9; background: #202327; border-radius: 8px; overflow: hidden; }
